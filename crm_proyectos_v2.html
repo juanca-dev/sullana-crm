@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Proyectos — CRM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --font: 'DM Sans', -apple-system, sans-serif;
+  --mono: 'DM Mono', monospace;
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --sidebar-bg: #0d1117;
+  --sidebar-w: 280px;
+  --panel-w: 380px;
+  --text-1: #1e293b;
+  --text-2: #64748b;
+  --text-3: #94a3b8;
+  --border: #e2e8f0;
+  --border-2: #cbd5e1;
+  --blue: #0284c7;
+  --blue-light: #e0f2fe;
+  --blue-dark: #0369a1;
+  --green: #16a34a;
+  --green-light: #dcfce7;
+  --red: #dc2626;
+  --red-light: #fee2e2;
+  --amber: #d97706;
+  --amber-light: #fef3c7;
+  --purple: #7c3aed;
+  --purple-light: #ede9fe;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text-1);display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--sidebar-bg);display:flex;flex-direction:column;flex-shrink:0;z-index:10}
+.sidebar-top{padding:16px;border-bottom:1px solid #1e293b;display:flex;flex-direction:column;gap:10px}
+.sidebar-brand{display:flex;align-items:center;justify-content:space-between}
+.sidebar-brand h1{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#38bdf8}
+.btn-icon{background:#1e293b;border:1px solid #334155;color:#94a3b8;cursor:pointer;width:30px;height:30px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .15s;flex-shrink:0}
+.btn-icon:hover{background:#0284c7;border-color:#0284c7;color:#fff}
+.btn-icon.danger:hover{background:#dc2626;border-color:#dc2626;color:#fff}
+.search-wrap{position:relative}
+.search-wrap i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#475569;font-size:14px;pointer-events:none}
+.search-input{width:100%;background:#1e293b;border:1px solid #334155;border-radius:var(--radius-sm);padding:7px 10px 7px 30px;font-size:13px;color:#f1f5f9;outline:none;font-family:var(--font)}
+.search-input::placeholder{color:#475569}
+.search-input:focus{border-color:#0284c7}
+
+.project-list{flex:1;overflow-y:auto;padding:8px}
+.project-list::-webkit-scrollbar{width:4px}
+.project-list::-webkit-scrollbar-track{background:transparent}
+.project-list::-webkit-scrollbar-thumb{background:#1e293b;border-radius:4px}
+
+.proj-item{padding:10px 12px;border-radius:var(--radius-sm);cursor:pointer;margin-bottom:3px;transition:all .15s;display:flex;flex-direction:column;gap:3px;position:relative}
+.proj-item:hover{background:#1e293b}
+.proj-item.active{background:#0c4a6e}
+.proj-item-row{display:flex;align-items:center;gap:6px}
+.proj-item-name{font-size:13px;font-weight:500;color:#e2e8f0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj-item-meta{font-size:11px;color:#64748b;display:flex;justify-content:space-between;align-items:center}
+.proj-item.active .proj-item-meta{color:#93c5fd}
+.proj-actions{display:none;gap:3px}
+.proj-item:hover .proj-actions,.proj-item.active .proj-actions{display:flex}
+.btn-micro{background:transparent;border:none;color:#64748b;cursor:pointer;width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .1s}
+.btn-micro:hover{background:#374151;color:#f87171}
+
+.sidebar-footer{padding:12px 16px;border-top:1px solid #1e293b}
+.btn-export{width:100%;background:transparent;border:1px solid #1e293b;color:#64748b;cursor:pointer;padding:8px;border-radius:var(--radius-sm);font-size:12px;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+.btn-export:hover{background:#1e293b;color:#94a3b8}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;padding:24px;display:flex;gap:20px;align-items:flex-start}
+.main::-webkit-scrollbar{width:6px}
+.main::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+.content-area{flex:1;max-width:660px;min-width:0}
+
+.proj-header{background:var(--surface);border-radius:var(--radius);padding:20px 24px;margin-bottom:16px;border:1px solid var(--border)}
+.proj-header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.proj-title{font-size:20px;font-weight:600;color:var(--text-1)}
+.proj-client{font-size:13px;color:var(--text-2);margin-top:2px}
+.header-actions{display:flex;gap:6px;flex-shrink:0}
+.btn-sm{background:transparent;border:1px solid var(--border-2);color:var(--text-2);cursor:pointer;padding:6px 12px;border-radius:var(--radius-sm);font-size:12px;font-family:var(--font);display:flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap}
+.btn-sm:hover{background:var(--bg);border-color:#94a3b8}
+.btn-sm.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-sm.primary:hover{background:var(--blue-dark);border-color:var(--blue-dark)}
+
+.progress-wrap{background:#f0f9ff;border:1px solid #bae6fd;border-radius:var(--radius-sm);padding:12px 14px}
+.progress-label{display:flex;justify-content:space-between;margin-bottom:8px}
+.progress-label span{font-size:12px;font-weight:500;color:#0369a1}
+.progress-label strong{font-size:13px;font-weight:600;color:#075985}
+.progress-bar-bg{height:7px;border-radius:99px;background:#e0f2fe;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:99px;background:var(--blue);transition:width .4s ease}
+
+/* PHASES */
+.phases-wrap{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.empty-state{background:var(--surface);border:2px dashed var(--border);border-radius:var(--radius);padding:36px;text-align:center;color:var(--text-3)}
+.empty-state i{font-size:32px;margin-bottom:8px;display:block}
+.empty-state p{font-size:13px;margin-bottom:14px}
+
+.phase{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:box-shadow .2s}
+.phase:hover{box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.phase-header{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;user-select:none;transition:background .15s}
+.phase-header:hover{background:#f8fafc}
+.phase-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.phase-title{font-size:14px;font-weight:600;color:var(--text-1);flex:1}
+.phase-meta{font-size:11px;color:var(--text-2)}
+.phase-badge{font-size:10px;padding:3px 10px;border-radius:99px;font-weight:600}
+.phase-acts{display:flex;gap:3px;opacity:0;transition:opacity .15s}
+.phase-header:hover .phase-acts{opacity:1}
+.phase-chev{font-size:15px;color:var(--text-3);transition:transform .25s}
+.phase-chev.open{transform:rotate(180deg)}
+.phase-body{border-top:1px solid var(--border);padding:14px 16px;background:#fafafa;display:none}
+.phase-body.open{display:block}
+
+.phase-prog-row{display:flex;gap:8px;align-items:center;margin-bottom:14px;background:#fff;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--border)}
+.phase-prog-bar{flex:1;height:4px;border-radius:99px;background:#e2e8f0;overflow:hidden}
+.phase-prog-fill{height:100%;border-radius:99px;transition:width .3s}
+.phase-prog-txt{font-size:11px;color:var(--text-2)}
+
+/* SECTIONS */
+.section-branch{margin-left:0;border-left:2px solid #e2e8f0;padding-left:12px;margin-bottom:10px}
+.section-label{font-size:10px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px;margin-top:12px;display:flex;align-items:center;gap:6px}
+
+/* TASKS */
+.task{display:flex;align-items:flex-start;gap:10px;padding:8px 4px;border-bottom:1px solid #f1f5f9;group:true}
+.task:last-child{border-bottom:none}
+.task-check{width:18px;height:18px;border-radius:5px;border:2px solid var(--border-2);flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;background:#fff}
+.task-check:hover{border-color:var(--text-2);transform:scale(1.05)}
+.task-check.done{border-color:transparent}
+.task-check.done i{font-size:11px;color:#fff}
+.task-info{flex:1;min-width:0}
+.task-name{font-size:13px;color:var(--text-1);line-height:1.5}
+.task-name.done{text-decoration:line-through;color:var(--text-3)}
+.task-note{font-size:11px;color:var(--text-2);margin-top:2px;line-height:1.4}
+.task-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+.task-tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px}
+.task-date{font-size:10px;color:var(--text-3);display:flex;align-items:center;gap:3px}
+.task-edit-btn{background:transparent;border:none;color:var(--text-3);cursor:pointer;font-size:12px;padding:2px 4px;border-radius:3px;opacity:0;transition:opacity .15s;margin-left:auto}
+.task:hover .task-edit-btn{opacity:1}
+.task-edit-btn:hover{background:var(--border);color:var(--text-2)}
+
+.btn-add-phase{width:100%;padding:13px;background:var(--surface);border:2px dashed var(--border);border-radius:var(--radius);color:var(--text-2);font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;transition:all .2s;font-family:var(--font)}
+.btn-add-phase:hover{background:#f0fdf4;border-color:#86efac;color:var(--green)}
+
+/* PANEL LATERAL DESLIZANTE */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:100;opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.show{opacity:1;pointer-events:all}
+.panel{position:fixed;top:0;right:0;bottom:0;width:var(--panel-w);background:var(--surface);border-left:1px solid var(--border);z-index:101;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;overflow:hidden}
+.panel.show{transform:translateX(0)}
+.panel-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.panel-title{font-size:15px;font-weight:600;color:var(--text-1)}
+.panel-body{flex:1;overflow-y:auto;padding:20px}
+.panel-body::-webkit-scrollbar{width:4px}
+.panel-body::-webkit-scrollbar-thumb{background:#e2e8f0;border-radius:4px}
+.panel-footer{padding:16px 20px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+
+/* FORM ELEMENTS */
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:#f8fafc;border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 12px;font-size:13px;color:var(--text-1);font-family:var(--font);outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:#fff}
+.field textarea{resize:vertical;min-height:70px;line-height:1.5}
+.color-row{display:flex;gap:8px;flex-wrap:wrap}
+.color-opt{width:24px;height:24px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .15s}
+.color-opt.selected,.color-opt:hover{border-color:var(--text-1);transform:scale(1.1)}
+.badge-row{display:flex;gap:6px;flex-wrap:wrap}
+.badge-opt{padding:4px 12px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.badge-opt.selected{border-color:var(--text-1)}
+
+.btn-full{width:100%;padding:10px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;transition:all .15s}
+.btn-full.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-full.primary:hover{background:var(--blue-dark)}
+.btn-full.ghost{background:transparent;color:var(--text-2);border-color:var(--border-2)}
+.btn-full.ghost:hover{background:var(--bg)}
+.btn-full.danger-ghost{background:transparent;color:var(--red);border-color:#fca5a5}
+.btn-full.danger-ghost:hover{background:var(--red-light)}
+
+.sep{height:1px;background:var(--border);margin:16px 0}
+.section-subtitle{font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#f1f5f9;padding:10px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;z-index:200;transform:translateY(60px);opacity:0;transition:all .3s;display:flex;align-items:center;gap:8px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:#166534;color:#dcfce7}
+.toast.error{background:#991b1b;color:#fee2e2}
+
+/* CONFIRM DIALOG */
+.confirm-box{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;display:none;align-items:center;justify-content:center}
+.confirm-box.show{display:flex}
+.confirm-card{background:var(--surface);border-radius:var(--radius);padding:24px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.confirm-card h3{font-size:16px;font-weight:600;margin-bottom:8px}
+.confirm-card p{font-size:13px;color:var(--text-2);margin-bottom:20px;line-height:1.5}
+.confirm-actions{display:flex;gap:8px;justify-content:flex-end}
+
+/* TAGS CONFIG */
+.tag-colors-preview{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.tag-c{width:16px;height:16px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .1s}
+.tag-c:hover,.tag-c.selected{border-color:var(--text-1)}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <div class="sidebar-brand">
+      <h1>Panel de Control</h1>
+      <button class="btn-icon" onclick="abrirPanelProyecto()" title="Nuevo proyecto"><i class="ti ti-plus"></i></button>
+    </div>
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input class="search-input" type="text" id="search-input" placeholder="Buscar proyecto..." oninput="filtrarProyectos(this.value)">
+    </div>
+  </div>
+  <ul class="project-list" id="proj-list" style="list-style:none"></ul>
+  <div class="sidebar-footer">
+    <button class="btn-export" onclick="exportarJSON()">
+      <i class="ti ti-download" style="font-size:14px"></i> Exportar datos (JSON)
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="content-area" id="content-area">
+    <div style="text-align:center;padding:80px 20px;color:var(--text-3)">
+      <i class="ti ti-layout-kanban" style="font-size:48px;display:block;margin-bottom:12px"></i>
+      <p style="font-size:14px">Selecciona o crea un proyecto para empezar</p>
+    </div>
+  </div>
+</main>
+
+<!-- OVERLAY + PANEL -->
+<div class="overlay" id="overlay" onclick="cerrarPanel()"></div>
+<div class="panel" id="panel">
+  <div class="panel-header">
+    <span class="panel-title" id="panel-title">Nuevo Proyecto</span>
+    <button class="btn-icon" onclick="cerrarPanel()"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="panel-body" id="panel-body"></div>
+  <div class="panel-footer" id="panel-footer"></div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-box" id="confirm-box">
+  <div class="confirm-card">
+    <h3 id="confirm-title">¿Confirmar acción?</h3>
+    <p id="confirm-msg">Esta acción no se puede deshacer.</p>
+    <div class="confirm-actions">
+      <button class="btn-sm" onclick="cerrarConfirm()">Cancelar</button>
+      <button class="btn-sm primary" id="confirm-ok" style="background:var(--red);border-color:var(--red);color:#fff">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="ti ti-check"></i><span id="toast-msg"></span></div>
+
+<script>
+/* =========================================================
+   DATA & STATE
+   ========================================================= */
+const COLORS = ['#e24b4a','#0284c7','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#64748b'];
+const BADGES = [
+  {label:'Urgente',bg:'#fee2e2',color:'#991b1b'},
+  {label:'En progreso',bg:'#dbeafe',color:'#1e40af'},
+  {label:'Nuevo',bg:'#d1fae5',color:'#065f46'},
+  {label:'Pausado',bg:'#fef3c7',color:'#92400e'},
+  {label:'Bloqueado',bg:'#ede9fe',color:'#4c1d95'},
+  {label:'Revisión',bg:'#e0f2fe',color:'#075985'},
+];
+const TAG_COLORS = [
+  {bg:'#e6f1fb',color:'#185fa5'},{bg:'#d1fae5',color:'#065f46'},
+  {bg:'#ede9fe',color:'#4c1d95'},{bg:'#fef3c7',color:'#92400e'},
+  {bg:'#fee2e2',color:'#991b1b'},{bg:'#e0f2fe',color:'#075985'},
+  {bg:'#f3e8ff',color:'#6b21a8'},{bg:'#ecfccb',color:'#365314'},
+];
+
+const INIT = [{
+  id:'sullana-motos', nombre:'Sullana Motos', cliente:'Proyecto Base de Datos & Next.js',
+  fases:[{
+    id:'sm_p1', title:'Fase 1 — Seguridad y estabilidad',
+    dot:'#e24b4a', badge:'Urgente', badgeBg:'#fee2e2', badgeColor:'#991b1b', time:'',
+    sections:[{
+      label:'Control de acceso',
+      tasks:[
+        {id:'sm_t1',text:'Proteger rutas del backend según rol (admin/staff/visitante)',tag:'Backend',tagBg:'#e6f1fb',tagColor:'#185fa5',note:'',fecha:''},
+        {id:'sm_t2',text:'Eliminar acceso del visitante al panel /admin',tag:'Backend',tagBg:'#e6f1fb',tagColor:'#185fa5',note:'',fecha:''}
+      ]
+    }]
+  }]
+}];
+
+let proyectos = load('crm_v2_proyectos') || INIT;
+let activo = load('crm_v2_activo') || proyectos[0].id;
+let checked = load('crm_v2_checked') || {};
+let openPhases = load('crm_v2_open') || {};
+let panelCtx = {};
+
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function saveAll(){save('crm_v2_proyectos',proyectos);save('crm_v2_activo',activo);save('crm_v2_checked',checked);save('crm_v2_open',openPhases)}
+
+function genId(){return 'id_'+Date.now()+'_'+Math.random().toString(36).slice(2,6)}
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+let toastTimer;
+function toast(msg,type='success'){
+  const el=document.getElementById('toast');
+  const sp=document.getElementById('toast-msg');
+  sp.textContent=msg;
+  el.className='toast '+type+' show';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.className='toast',2800);
+}
+
+/* =========================================================
+   CONFIRM
+   ========================================================= */
+function confirmar(title,msg,onOk){
+  document.getElementById('confirm-title').textContent=title;
+  document.getElementById('confirm-msg').textContent=msg;
+  document.getElementById('confirm-box').classList.add('show');
+  document.getElementById('confirm-ok').onclick=()=>{cerrarConfirm();onOk()};
+}
+function cerrarConfirm(){document.getElementById('confirm-box').classList.remove('show')}
+
+/* =========================================================
+   PANEL
+   ========================================================= */
+function abrirPanel(title,bodyHTML,footerHTML,ctx){
+  panelCtx=ctx||{};
+  document.getElementById('panel-title').textContent=title;
+  document.getElementById('panel-body').innerHTML=bodyHTML;
+  document.getElementById('panel-footer').innerHTML=footerHTML;
+  document.getElementById('panel').classList.add('show');
+  document.getElementById('overlay').classList.add('show');
+}
+function cerrarPanel(){
+  document.getElementById('panel').classList.remove('show');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+/* =========================================================
+   PANEL — PROYECTO
+   ========================================================= */
+function abrirPanelProyecto(pid){
+  const p=pid?proyectos.find(x=>x.id===pid):null;
+  const body=`
+    <div class="field"><label>Nombre del proyecto</label><input id="f-pnombre" type="text" value="${p?escHtml(p.nombre):''}" placeholder="Ej: Sullana Motos"></div>
+    <div class="field"><label>Cliente / Descripción</label><input id="f-pcliente" type="text" value="${p?escHtml(p.cliente):''}" placeholder="Ej: E-commerce Next.js"></div>
+    ${p?`<div class="sep"></div><button class="btn-full danger-ghost" onclick="eliminarProyecto('${p.id}')"><i class="ti ti-trash"></i> Eliminar este proyecto</button>`:''}
+  `;
+  const footer=`
+    <button class="btn-full ghost" onclick="cerrarPanel()">Cancelar</button>
+    <button class="btn-full primary" onclick="guardarProyecto('${pid||''}')"><i class="ti ti-check"></i> ${p?'Guardar cambios':'Crear proyecto'}</button>
+  `;
+  abrirPanel(p?'Editar proyecto':'Nuevo proyecto',body,footer);
+}
+window.guardarProyecto=function(pid){
+  const nombre=document.getElementById('f-pnombre').value.trim();
+  const cliente=document.getElementById('f-pcliente').value.trim();
+  if(!nombre){toast('Escribe un nombre para el proyecto','error');return}
+  if(pid){
+    const p=proyectos.find(x=>x.id===pid);
+    p.nombre=nombre;p.cliente=cliente;
+  } else {
+    const id=nombre.toLowerCase().replace(/[^a-z0-9]/g,'-')+'-'+Date.now();
+    proyectos.push({id,nombre,cliente,fases:[]});
+    activo=id;
+  }
+  saveAll();cerrarPanel();renderSidebar();renderMain();
+  toast(pid?'Proyecto actualizado':'Proyecto creado');
+};
+window.eliminarProyecto=function(pid){
+  cerrarPanel();
+  confirmar('Eliminar proyecto','Se eliminarán todas las fases y tareas. ¿Continuar?',()=>{
+    proyectos=proyectos.filter(x=>x.id!==pid);
+    if(activo===pid)activo=proyectos[0]?.id||null;
+    saveAll();renderSidebar();renderMain();toast('Proyecto eliminado','error');
+  });
+};
+
+/* =========================================================
+   PANEL — FASE
+   ========================================================= */
+function abrirPanelFase(fid){
+  const proy=proyectos.find(x=>x.id===activo);
+  const f=fid?proy.fases.find(x=>x.id===fid):null;
+  const selBadge=f?f.badge:'Nuevo';
+  const selDot=f?f.dot:COLORS[1];
+  const body=`
+    <div class="field"><label>Título de la fase</label><input id="f-ftitle" type="text" value="${f?escHtml(f.title):''}" placeholder="Ej: Fase 2 — Diseño UI"></div>
+    <div class="field"><label>Fecha / Periodo</label><input id="f-ftime" type="text" value="${f?escHtml(f.time||''):''}" placeholder="Ej: Esta semana, Jun 2025..."></div>
+    <div class="field">
+      <label>Color de la fase</label>
+      <div class="color-row" id="color-row">
+        ${COLORS.map(c=>`<div class="color-opt${c===selDot?' selected':''}" style="background:${c}" onclick="selColor('${c}')" data-c="${c}"></div>`).join('')}
+      </div>
+      <input type="hidden" id="f-fdot" value="${selDot}">
+    </div>
+    <div class="field">
+      <label>Estado / Badge</label>
+      <div class="badge-row">
+        ${BADGES.map(b=>`<div class="badge-opt${b.label===selBadge?' selected':''}" style="background:${b.bg};color:${b.color}" onclick="selBadge('${b.label}','${b.bg}','${b.color}')" data-b="${b.label}">${b.label}</div>`).join('')}
+      </div>
+      <input type="hidden" id="f-fbadge" value="${selBadge}">
+      <input type="hidden" id="f-fbadge-bg" value="${f?f.badgeBg:BADGES[2].bg}">
+      <input type="hidden" id="f-fbadge-color" value="${f?f.badgeColor:BADGES[2].color}">
+    </div>
+    ${f?`<div class="sep"></div><button class="btn-full danger-ghost" onclick="eliminarFase('${f.id}')"><i class="ti ti-trash"></i> Eliminar esta fase</button>`:''}
+  `;
+  const footer=`
+    <button class="btn-full ghost" onclick="cerrarPanel()">Cancelar</button>
+    <button class="btn-full primary" onclick="guardarFase('${fid||''}')"><i class="ti ti-check"></i> ${f?'Guardar cambios':'Crear fase'}</button>
+  `;
+  abrirPanel(f?'Editar fase':'Nueva fase',body,footer);
+}
+window.selColor=function(c){
+  document.getElementById('f-fdot').value=c;
+  document.querySelectorAll('.color-opt').forEach(el=>{el.classList.toggle('selected',el.dataset.c===c)});
+};
+window.selBadge=function(label,bg,color){
+  document.getElementById('f-fbadge').value=label;
+  document.getElementById('f-fbadge-bg').value=bg;
+  document.getElementById('f-fbadge-color').value=color;
+  document.querySelectorAll('.badge-opt').forEach(el=>{el.classList.toggle('selected',el.dataset.b===label)});
+};
+window.guardarFase=function(fid){
+  const title=document.getElementById('f-ftitle').value.trim();
+  if(!title){toast('Escribe un título para la fase','error');return}
+  const proy=proyectos.find(x=>x.id===activo);
+  const data={
+    title,
+    time:document.getElementById('f-ftime').value.trim(),
+    dot:document.getElementById('f-fdot').value,
+    badge:document.getElementById('f-fbadge').value,
+    badgeBg:document.getElementById('f-fbadge-bg').value,
+    badgeColor:document.getElementById('f-fbadge-color').value,
+  };
+  if(fid){Object.assign(proy.fases.find(x=>x.id===fid),data)}
+  else{proy.fases.push({id:genId(),sections:[],...data})}
+  saveAll();cerrarPanel();renderMain();
+  const bid='pb_'+proy.fases[proy.fases.length-1]?.id;
+  if(!fid&&bid)openPhases[bid]=true;
+  saveAll();renderMain();
+  toast(fid?'Fase actualizada':'Fase creada');
+};
+window.eliminarFase=function(fid){
+  cerrarPanel();
+  confirmar('Eliminar fase','Se eliminarán todas las tareas de esta fase. ¿Continuar?',()=>{
+    const proy=proyectos.find(x=>x.id===activo);
+    proy.fases=proy.fases.filter(x=>x.id!==fid);
+    saveAll();renderMain();toast('Fase eliminada','error');
+  });
+};
+
+/* =========================================================
+   PANEL — TAREA
+   ========================================================= */
+function abrirPanelTarea(fid,secLabel,tid){
+  const proy=proyectos.find(x=>x.id===activo);
+  const fase=proy.fases.find(x=>x.id===fid);
+  let tarea=null,seccion=null;
+  if(tid){
+    seccion=fase.sections.find(s=>s.tasks.some(t=>t.id===tid));
+    tarea=seccion?seccion.tasks.find(t=>t.id===tid):null;
+  }
+  const selTagColor=tarea?TAG_COLORS.findIndex(c=>c.bg===tarea.tagBg):0;
+  const body=`
+    <div class="field"><label>Descripción de la tarea</label><textarea id="f-ttext" placeholder="Detalla el requerimiento...">${tarea?escHtml(tarea.text):''}</textarea></div>
+    <div class="field"><label>Notas adicionales (opcional)</label><textarea id="f-tnote" placeholder="Contexto, links, referencias...">${tarea?escHtml(tarea.note||''):''}</textarea></div>
+    <div class="field"><label>Grupo / Sección</label><input id="f-tsec" type="text" value="${tarea?(seccion?escHtml(seccion.label):''):(secLabel?escHtml(secLabel):'')} " placeholder="Ej: Backend, Frontend, Testing"></div>
+    <div class="field"><label>Etiqueta (tag)</label><input id="f-ttag" type="text" maxlength="12" value="${tarea?escHtml(tarea.tag):''}" placeholder="Ej: Backend"></div>
+    <div class="field">
+      <label>Color de la etiqueta</label>
+      <div class="tag-colors-preview" id="tag-color-row">
+        ${TAG_COLORS.map((c,i)=>`<div class="tag-c${i===selTagColor?' selected':''}" style="background:${c.bg};border-color:${i===selTagColor?c.color:'transparent'}" onclick="selTagColor(${i})" data-i="${i}"></div>`).join('')}
+      </div>
+      <input type="hidden" id="f-ttagbg" value="${tarea?tarea.tagBg:TAG_COLORS[0].bg}">
+      <input type="hidden" id="f-ttagcolor" value="${tarea?tarea.tagColor:TAG_COLORS[0].color}">
+    </div>
+    <div class="field"><label>Fecha límite (opcional)</label><input id="f-tfecha" type="date" value="${tarea?tarea.fecha||'':''}"></div>
+    ${tarea?`<div class="sep"></div><button class="btn-full danger-ghost" onclick="eliminarTarea('${fid}','${tarea.id}')"><i class="ti ti-trash"></i> Eliminar tarea</button>`:''}
+  `;
+  const footer=`
+    <button class="btn-full ghost" onclick="cerrarPanel()">Cancelar</button>
+    <button class="btn-full primary" onclick="guardarTarea('${fid}','${tid||''}')"><i class="ti ti-check"></i> ${tarea?'Guardar cambios':'Agregar tarea'}</button>
+  `;
+  abrirPanel(tarea?'Editar tarea':'Nueva tarea',body,footer,{fid});
+}
+window.selTagColor=function(i){
+  const c=TAG_COLORS[i];
+  document.getElementById('f-ttagbg').value=c.bg;
+  document.getElementById('f-ttagcolor').value=c.color;
+  document.querySelectorAll('.tag-c').forEach(el=>{
+    const idx=parseInt(el.dataset.i);
+    el.classList.toggle('selected',idx===i);
+    el.style.borderColor=idx===i?TAG_COLORS[idx].color:'transparent';
+  });
+};
+window.guardarTarea=function(fid,tid){
+  const text=document.getElementById('f-ttext').value.trim();
+  if(!text){toast('Escribe la descripción de la tarea','error');return}
+  const proy=proyectos.find(x=>x.id===activo);
+  const fase=proy.fases.find(x=>x.id===fid);
+  const secLabel=(document.getElementById('f-tsec').value||'General').trim();
+  const tagRaw=document.getElementById('f-ttag').value.trim();
+  const data={
+    text,
+    note:document.getElementById('f-tnote').value.trim(),
+    tag:tagRaw||secLabel.substring(0,10),
+    tagBg:document.getElementById('f-ttagbg').value,
+    tagColor:document.getElementById('f-ttagcolor').value,
+    fecha:document.getElementById('f-tfecha').value,
+  };
+  if(tid){
+    // editar: quitar de sección vieja, poner en nueva
+    let oldSec=null;
+    fase.sections.forEach(s=>{const idx=s.tasks.findIndex(t=>t.id===tid);if(idx>-1){oldSec=s;s.tasks.splice(idx,1)}});
+    if(oldSec&&oldSec.tasks.length===0)fase.sections=fase.sections.filter(s=>s!==oldSec);
+    let sec=fase.sections.find(s=>s.label.toLowerCase()===secLabel.toLowerCase());
+    if(!sec){sec={label:secLabel,tasks:[]};fase.sections.push(sec)}
+    sec.tasks.push({id:tid,...data});
+  } else {
+    let sec=fase.sections.find(s=>s.label.toLowerCase()===secLabel.toLowerCase());
+    if(!sec){sec={label:secLabel,tasks:[]};fase.sections.push(sec)}
+    sec.tasks.push({id:genId(),...data});
+  }
+  saveAll();cerrarPanel();renderMain();toast(tid?'Tarea actualizada':'Tarea agregada');
+};
+window.eliminarTarea=function(fid,tid){
+  cerrarPanel();
+  confirmar('Eliminar tarea','Esta acción no se puede deshacer.',()=>{
+    const proy=proyectos.find(x=>x.id===activo);
+    const fase=proy.fases.find(x=>x.id===fid);
+    fase.sections.forEach(s=>{s.tasks=s.tasks.filter(t=>t.id!==tid)});
+    fase.sections=fase.sections.filter(s=>s.tasks.length>0);
+    delete checked[tid];
+    saveAll();renderMain();toast('Tarea eliminada','error');
+  });
+};
+
+/* =========================================================
+   UTILS
+   ========================================================= */
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function proyectoProgreso(p){let t=0,d=0;p.fases.forEach(f=>f.sections.forEach(s=>s.tasks.forEach(t2=>{t++;if(checked[t2.id])d++})));return t?Math.round(d/t*100):0}
+function faseStats(f){let t=0,d=0;f.sections.forEach(s=>s.tasks.forEach(t2=>{t++;if(checked[t2.id])d++}));return{t,d,pct:t?Math.round(d/t*100):0}}
+function formatFecha(iso){if(!iso)return '';const [y,m,d]=iso.split('-');return `${d}/${m}/${y}`}
+
+window.toggleTask=function(tid){checked[tid]=!checked[tid];saveAll();renderSidebar();renderMain()}
+window.togglePhase=function(bodyId,chevId){
+  const b=document.getElementById(bodyId),c=document.getElementById(chevId);
+  b.classList.toggle('open');c.classList.toggle('open');
+  openPhases[bodyId]=b.classList.contains('open');
+  save('crm_v2_open',openPhases);
+}
+
+function filtrarProyectos(q){
+  document.querySelectorAll('.proj-item').forEach(el=>{
+    el.style.display=el.dataset.nombre.toLowerCase().includes(q.toLowerCase())?'':'none';
+  });
+}
+window.exportarJSON=function(){
+  const blob=new Blob([JSON.stringify({proyectos,checked},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='crm_proyectos_backup.json';a.click();
+  toast('Exportado correctamente');
+};
+
+/* =========================================================
+   RENDER SIDEBAR
+   ========================================================= */
+function renderSidebar(){
+  const ul=document.getElementById('proj-list');
+  ul.innerHTML='';
+  proyectos.forEach(p=>{
+    const pct=proyectoProgreso(p);
+    const li=document.createElement('li');
+    li.className='proj-item'+(p.id===activo?' active':'');
+    li.dataset.nombre=p.nombre;
+    li.innerHTML=`
+      <div class="proj-item-row">
+        <span class="proj-item-name">${escHtml(p.nombre)}</span>
+        <div class="proj-actions">
+          <button class="btn-micro" onclick="event.stopPropagation();abrirPanelProyecto('${p.id}')" title="Editar"><i class="ti ti-pencil"></i></button>
+        </div>
+      </div>
+      <div class="proj-item-meta">
+        <span>${p.fases.length} fase${p.fases.length!==1?'s':''}</span>
+        <strong style="color:${pct===100?'#4ade80':'inherit'}">${pct}%</strong>
+      </div>
+    `;
+    li.onclick=()=>selProyecto(p.id);
+    ul.appendChild(li);
+  });
+}
+
+/* =========================================================
+   RENDER MAIN
+   ========================================================= */
+window.selProyecto=function(id){activo=id;save('crm_v2_activo',id);renderSidebar();renderMain()}
+
+function renderMain(){
+  const area=document.getElementById('content-area');
+  if(!activo||!proyectos.length){area.innerHTML='<div style="text-align:center;padding:80px 20px;color:var(--text-3)"><i class="ti ti-layout-kanban" style="font-size:48px;display:block;margin-bottom:12px"></i><p style="font-size:14px">Crea tu primer proyecto</p></div>';return}
+  const p=proyectos.find(x=>x.id===activo)||proyectos[0];
+  if(!p){area.innerHTML='';return}
+  activo=p.id;
+  const pct=proyectoProgreso(p);
+  const barColor=pct===100?'#16a34a':pct>60?'#0284c7':pct>30?'#f59e0b':'#94a3b8';
+
+  let fasesHTML='';
+  if(p.fases.length===0){
+    fasesHTML=`<div class="empty-state"><i class="ti ti-git-fork" aria-hidden="true"></i><p>Este proyecto no tiene fases aún.<br>Crea la primera para empezar.</p><button class="btn-sm primary" onclick="abrirPanelFase()"><i class="ti ti-plus"></i> Crear primera fase</button></div>`;
+  } else {
+    p.fases.forEach(f=>{
+      const {t,d,pct:fpct}=faseStats(f);
+      const bodyId='pb_'+f.id, chevId='chev_'+f.id;
+      const isOpen=!!openPhases[bodyId];
+      let secHTML='';
+      f.sections.forEach(s=>{
+        secHTML+=`<div class="section-branch"><div class="section-label"><i class="ti ti-folder" style="font-size:11px" aria-hidden="true"></i>${escHtml(s.label)}</div>`;
+        s.tasks.forEach(tk=>{
+          const isDone=!!checked[tk.id];
+          secHTML+=`
+          <div class="task">
+            <div class="task-check${isDone?' done':''}" onclick="toggleTask('${tk.id}')" style="${isDone?'background:'+f.dot+';border-color:transparent;':''}">
+              ${isDone?'<i class="ti ti-check" aria-hidden="true"></i>':''}
+            </div>
+            <div class="task-info">
+              <div class="task-name${isDone?' done':''}">${escHtml(tk.text)}</div>
+              ${tk.note?`<div class="task-note">${escHtml(tk.note)}</div>`:''}
+              <div class="task-row">
+                <span class="task-tag" style="background:${tk.tagBg};color:${tk.tagColor}">${escHtml(tk.tag)}</span>
+                ${tk.fecha?`<span class="task-date"><i class="ti ti-calendar" style="font-size:10px" aria-hidden="true"></i>${formatFecha(tk.fecha)}</span>`:''}
+              </div>
+            </div>
+            <button class="task-edit-btn" onclick="abrirPanelTarea('${f.id}','${escHtml(s.label)}','${tk.id}')" title="Editar tarea"><i class="ti ti-pencil"></i></button>
+          </div>`;
+        });
+        secHTML+=`<div style="margin-top:6px"><button class="btn-sm" style="font-size:11px;padding:4px 10px" onclick="abrirPanelTarea('${f.id}','${escHtml(s.label)}')"><i class="ti ti-plus" style="font-size:11px"></i> Tarea en "${escHtml(s.label)}"</button></div></div>`;
+      });
+
+      fasesHTML+=`
+      <div class="phase">
+        <div class="phase-header" onclick="togglePhase('${bodyId}','${chevId}')">
+          <div class="phase-dot" style="background:${f.dot}"></div>
+          <div class="phase-title">${escHtml(f.title)}</div>
+          ${f.time?`<span class="phase-meta">${escHtml(f.time)}</span>`:''}
+          <span class="phase-badge" style="background:${f.badgeBg};color:${f.badgeColor}">${escHtml(f.badge)}</span>
+          <div class="phase-acts">
+            <button class="btn-micro" onclick="event.stopPropagation();abrirPanelFase('${f.id}')" title="Editar fase" style="color:var(--text-2)"><i class="ti ti-pencil"></i></button>
+            <button class="btn-micro" onclick="event.stopPropagation();abrirPanelTarea('${f.id}','')" title="Agregar tarea" style="color:var(--text-2)"><i class="ti ti-circle-plus"></i></button>
+          </div>
+          <i class="ti ti-chevron-down phase-chev${isOpen?' open':''}" id="${chevId}" aria-hidden="true"></i>
+        </div>
+        <div class="phase-body${isOpen?' open':''}" id="${bodyId}">
+          <div class="phase-prog-row">
+            <span class="phase-prog-txt">${d}/${t} tareas</span>
+            <div class="phase-prog-bar"><div class="phase-prog-fill" style="background:${f.dot};width:${fpct}%"></div></div>
+            <span class="phase-prog-txt" style="font-weight:500;color:var(--text-1)">${fpct}%</span>
+          </div>
+          ${secHTML}
+          <div style="margin-top:12px">
+            <button class="btn-sm" onclick="abrirPanelTarea('${f.id}','')"><i class="ti ti-plus"></i> Nueva tarea en esta fase</button>
+          </div>
+        </div>
+      </div>`;
+    });
+  }
+
+  area.innerHTML=`
+    <div class="proj-header">
+      <div class="proj-header-top">
+        <div>
+          <div class="proj-title">${escHtml(p.nombre)}</div>
+          <div class="proj-client">${escHtml(p.cliente)}</div>
+        </div>
+        <div class="header-actions">
+          <button class="btn-sm" onclick="abrirPanelProyecto('${p.id}')"><i class="ti ti-pencil"></i> Editar</button>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Progreso total</span>
+          <strong>${pct}%</strong>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="background:${barColor};width:${pct}%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="phases-wrap">${fasesHTML}</div>
+    <button class="btn-add-phase" onclick="abrirPanelFase()">
+      <i class="ti ti-git-fork" aria-hidden="true"></i> Agregar nueva fase a este proyecto
+    </button>
+  `;
+}
+
+/* INIT */
+renderSidebar();
+renderMain();
+</script>
+</body>
+</html>

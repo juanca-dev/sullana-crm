@@ -1,0 +1,25 @@
+# Dependencias
+node_modules/
+
+# Secretos: NUNCA subir
+.env
+.env.*
+!.env.example
+
+# Logs y temporales
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Backups, notas de traspaso y archivos locales personales
+crm_proyectos_backup*.json
+sullana_crm_backup*.json
+CONTEXTO_PROYECTO_CRM.md
+mis_repos.json
+mis_carpetas.json
+importar_proyectos_2026.json

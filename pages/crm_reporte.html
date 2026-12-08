@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte Ejecutivo — Sullana CRM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --font: 'DM Sans', -apple-system, sans-serif;
+  --ink: #0f172a;
+  --t2: #475569;
+  --t3: #94a3b8;
+  --border: #e2e8f0;
+  --blue: #0284c7;
+  --green: #16a34a;
+  --amber: #d97706;
+  --red: #dc2626;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#e2e8f0;color:var(--ink);padding-bottom:60px}
+
+/* TOOLBAR (solo pantalla) */
+.toolbar{
+  position:sticky;top:0;z-index:50;background:#0f172a;color:#f1f5f9;
+  padding:10px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  border-bottom:1px solid #1e293b;
+}
+.toolbar-title{font-size:13px;font-weight:700;letter-spacing:.04em;color:#38bdf8;display:flex;align-items:center;gap:6px}
+.toolbar select{
+  background:#1e293b;border:1px solid #334155;color:#f1f5f9;border-radius:6px;
+  padding:6px 10px;font-size:12.5px;font-family:var(--font);outline:none;min-width:190px;
+}
+.chk-opt{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1;cursor:pointer;user-select:none}
+.spacer{flex:1}
+.btn{
+  padding:7px 14px;border-radius:6px;font-size:12.5px;font-weight:600;font-family:var(--font);
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;text-decoration:none;
+}
+.btn-print{background:#0284c7;color:#fff}
+.btn-print:hover{background:#0369a1}
+.btn-ghost{background:#1e293b;border-color:#334155;color:#cbd5e1}
+.btn-ghost:hover{background:#334155;color:#fff}
+
+/* HOJA DE REPORTE */
+.sheet{
+  max-width:860px;margin:26px auto 0;background:#ffffff;border-radius:12px;
+  box-shadow:0 12px 36px rgba(15,23,42,.12);padding:40px 44px;
+}
+.rep-header{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:20px;
+  padding-bottom:20px;border-bottom:2px solid var(--ink);margin-bottom:24px;flex-wrap:wrap;
+}
+.rep-brand{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+.rep-title{font-size:26px;font-weight:700;color:var(--ink);line-height:1.2}
+.rep-client{font-size:14px;color:var(--t2);margin-top:4px}
+.rep-meta{text-align:right;font-size:12px;color:var(--t2);line-height:1.7}
+.rep-meta strong{color:var(--ink)}
+
+/* SUMMARY */
+.summary-box{
+  background:#f8fafc;border:1px solid var(--border);border-radius:10px;
+  padding:18px 20px;margin-bottom:26px;
+}
+.prog-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.prog-head span{font-size:12px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.05em}
+.prog-head strong{font-size:20px;font-weight:700;color:var(--ink)}
+.prog-track{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:16px}
+.prog-fill{height:100%;border-radius:99px;background:var(--blue)}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.metric{background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px 12px;text-align:center}
+.metric-n{font-size:20px;font-weight:700;line-height:1.1}
+.metric-l{font-size:11px;color:var(--t2);margin-top:2px}
+
+/* FASES */
+.phase-block{
+  border:1px solid var(--border);border-radius:10px;overflow:hidden;
+  margin-bottom:18px;break-inside:avoid;page-break-inside:avoid;
+}
+.phase-head{
+  background:#f8fafc;padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.phase-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.phase-title{font-size:15px;font-weight:700;flex:1;color:var(--ink)}
+.phase-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:99px}
+.phase-pct{font-size:12px;font-weight:700;color:var(--t2)}
+
+.sec-head{
+  background:#fafafa;padding:6px 16px;font-size:10.5px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.07em;color:var(--t2);border-bottom:1px solid #f1f5f9;
+}
+.rep-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.rep-table td{padding:9px 16px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.rep-table tr:last-child td{border-bottom:none}
+.st-pill{
+  display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;
+  padding:2px 8px;border-radius:99px;white-space:nowrap;
+}
+.st-done{background:#dcfce7;color:#166534}
+.st-prog{background:#fef3c7;color:#92400e}
+.st-pend{background:#f1f5f9;color:#475569}
+.tag-pill{font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.task-note{font-size:11px;color:var(--t2);margin-top:3px;line-height:1.4}
+.date-cell{font-size:11.5px;color:var(--t2);white-space:nowrap;text-align:right}
+.date-cell.overdue{color:var(--red);font-weight:700}
+
+.rep-footer{
+  margin-top:26px;padding-top:14px;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;font-size:11px;color:var(--t3);flex-wrap:wrap;gap:8px;
+}
+
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { background: #fff; padding: 0; }
+  .toolbar, #ms-badge { display: none !important; }
+  .sheet { box-shadow: none; border-radius: 0; margin: 0; max-width: 100%; padding: 16px 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span class="toolbar-title"><i class="ti ti-file-type-pdf"></i> Reporte Ejecutivo</span>
+  <select id="rep-proj-select"></select>
+  <label class="chk-opt"><input type="checkbox" id="chk-notes" checked> Incluir notas</label>
+  <label class="chk-opt"><input type="checkbox" id="chk-done" checked> Mostrar completadas</label>
+  <div class="spacer"></div>
+  <button class="btn btn-print" id="btn-print" type="button"><i class="ti ti-printer"></i> Imprimir / Guardar PDF</button>
+  <a class="btn btn-ghost" href="crm_index.html"><i class="ti ti-arrow-left"></i> Volver al CRM</a>
+</div>
+
+<div class="sheet" id="report-sheet"></div>
+
+<script src="../js/storage.js"></script>
+<script src="../js/crm_mongodb.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/crm_reporte.js"></script>
+</body>
+</html>

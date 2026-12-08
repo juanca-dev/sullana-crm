@@ -1,0 +1,15 @@
+{
+  "name": "sullana-crm",
+  "version": "2.0.0",
+  "description": "Mini CRM de Control de Proyectos (Sullana CRM) con Express y MongoDB Atlas",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongodb": "^6.13.0"
+  }
+}

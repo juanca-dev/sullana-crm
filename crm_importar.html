@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Importar datos — CRM Proyectos</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --font: 'Outfit', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --bg: #f5f3ef;
+  --surface: #ffffff;
+  --surface2: #f9f8f5;
+  --surface3: #f0ede6;
+  --border: #e5e0d6;
+  --border2: #d4cec2;
+  --text1: #1c1a16;
+  --text2: #6b6456;
+  --text3: #a09a8e;
+  --ink: #2d2a24;
+  --blue: #2563eb;
+  --blue-bg: #eff6ff;
+  --blue-border: #bfdbfe;
+  --green: #16a34a;
+  --green-bg: #f0fdf4;
+  --green-border: #bbf7d0;
+  --amber: #d97706;
+  --amber-bg: #fffbeb;
+  --amber-border: #fde68a;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --red-border: #fecaca;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 5px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text1);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* NAV */
+.nav {
+  background: var(--ink);
+  padding: 0 28px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.nav-brand {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f5f3ef;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: .01em;
+}
+.nav-brand .accent { color: #f59e0b; }
+.nav-crumb { font-size: 12px; color: #6b6456; display: flex; align-items: center; gap: 6px; }
+.nav-crumb i { font-size: 10px; }
+.nav-spacer { flex: 1; }
+.btn-back {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.12);
+  color: #a09a8e;
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-family: var(--font);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: all .15s;
+}
+.btn-back:hover { background: rgba(255,255,255,.14); color: #f5f3ef; }
+
+/* MAIN LAYOUT */
+.page {
+  flex: 1;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 32px 24px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* HEADER */
+.page-header { margin-bottom: 4px; }
+.page-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text1);
+  letter-spacing: -.02em;
+  margin-bottom: 6px;
+}
+.page-subtitle { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+/* STEPS INDICATOR */
+.steps {
+  display: flex;
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  padding: 0;
+}
+.step {
+  flex: 1;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-right: 1px solid var(--border);
+  transition: background .2s;
+  position: relative;
+}
+.step:last-child { border-right: none; }
+.step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface3);
+  color: var(--text3);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all .2s;
+}
+.step-info { flex: 1; }
+.step-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; }
+.step-name { font-size: 13px; font-weight: 500; color: var(--text2); }
+
+.step.active .step-num { background: var(--blue); color: #fff; }
+.step.active .step-name { color: var(--text1); font-weight: 600; }
+.step.done .step-num { background: var(--green); color: #fff; }
+.step.done .step-name { color: var(--green); }
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.card-head {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-head-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.card-head h2 { font-size: 15px; font-weight: 600; color: var(--text1); }
+.card-head p { font-size: 12px; color: var(--text2); margin-top: 1px; }
+.card-body { padding: 22px; }
+
+/* DROP ZONE */
+.drop-zone {
+  border: 2px dashed var(--border2);
+  border-radius: var(--radius);
+  padding: 48px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  background: var(--surface2);
+  position: relative;
+}
+.drop-zone:hover, .drop-zone.hover {
+  border-color: var(--blue);
+  background: var(--blue-bg);
+}
+.drop-zone input[type=file] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.drop-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius);
+  background: var(--surface3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+  font-size: 24px;
+  color: var(--text3);
+  transition: all .2s;
+}
+.drop-zone:hover .drop-icon, .drop-zone.hover .drop-icon {
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+.drop-title { font-size: 15px; font-weight: 600; color: var(--text1); margin-bottom: 4px; }
+.drop-sub { font-size: 13px; color: var(--text2); }
+.drop-format { font-size: 11px; color: var(--text3); margin-top: 10px; font-family: var(--mono); }
+
+/* OR DIVIDER */
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+.or-divider::before, .or-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.or-divider span { font-size: 12px; color: var(--text3); }
+
+/* PASTE AREA */
+.paste-area {
+  background: var(--ink);
+  border: 1px solid #3a3630;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  position: relative;
+}
+.paste-area label {
+  font-size: 11px;
+  color: #6b6456;
+  font-family: var(--mono);
+  display: block;
+  margin-bottom: 8px;
+}
+.paste-area textarea {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #d4cec2;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 100px;
+  max-height: 220px;
+}
+.paste-area textarea::placeholder { color: #4a4540; }
+
+/* VALIDACIÓN INLINE */
+.validation-bar {
+  display: none;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+}
+.validation-bar.show { display: flex; }
+.validation-bar.ok { background: var(--green-bg); border: 1px solid var(--green-border); color: #166534; }
+.validation-bar.warn { background: var(--amber-bg); border: 1px solid var(--amber-border); color: #92400e; }
+.validation-bar.err { background: var(--red-bg); border: 1px solid var(--red-border); color: #991b1b; }
+.validation-bar i { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.validation-text { flex: 1; }
+.validation-text strong { display: block; font-weight: 600; margin-bottom: 2px; }
+.validation-text ul { margin: 6px 0 0 14px; font-size: 12px; }
+.validation-text ul li { margin-bottom: 2px; }
+
+/* MERGE OPTIONS */
+.merge-opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.merge-opt {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  cursor: pointer;
+  transition: all .15s;
+  background: var(--surface2);
+  position: relative;
+}
+.merge-opt:hover { border-color: var(--border2); background: var(--surface); }
+.merge-opt.selected { border-color: var(--blue); background: var(--blue-bg); }
+.merge-opt input[type=radio] { position: absolute; opacity: 0; }
+.merge-opt-icon { font-size: 20px; color: var(--text3); margin-bottom: 8px; display: block; }
+.merge-opt.selected .merge-opt-icon { color: var(--blue); }
+.merge-opt-title { font-size: 13px; font-weight: 600; color: var(--text1); margin-bottom: 3px; }
+.merge-opt-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+
+/* PREVIEW TABLE */
+.preview-section { margin-top: 0; }
+.preview-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text2);
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.preview-list { display: flex; flex-direction: column; gap: 8px; }
+.preview-proj {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  animation: slideIn .2s ease both;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.preview-proj-head {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: background .1s;
+}
+.preview-proj-head:hover { background: var(--surface2); }
+.preview-status-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.badge-new  { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.badge-merge{ background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+.badge-skip { background: var(--surface3); color: var(--text3); border: 1px solid var(--border); }
+.badge-replace { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+
+.preview-proj-name { font-size: 13px; font-weight: 600; color: var(--text1); flex: 1; }
+.preview-proj-meta { font-size: 11px; color: var(--text3); }
+.preview-chevron { font-size: 13px; color: var(--text3); transition: transform .2s; }
+.preview-chevron.open { transform: rotate(180deg); }
+
+.preview-proj-body { display: none; padding: 10px 14px 14px 14px; background: var(--surface2); border-top: 1px solid var(--border); }
+.preview-proj-body.open { display: block; }
+
+.preview-phase { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text2); }
+.preview-phase:last-child { border-bottom: none; }
+.preview-phase i { font-size: 12px; color: var(--text3); }
+.preview-phase-count { margin-left: auto; font-size: 11px; color: var(--text3); }
+
+/* SUMMARY METRICS */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.summary-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+}
+.summary-card .s-num {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.summary-card .s-label { font-size: 11px; color: var(--text2); }
+.s-new   { color: var(--green); }
+.s-merge { color: var(--amber); }
+.s-skip  { color: var(--text3); }
+.s-total { color: var(--blue); }
+
+/* BTNS */
+.btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+.btn {
+  padding: 10px 22px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  transition: all .15s;
+}
+.btn-ghost { background: transparent; border-color: var(--border2); color: var(--text2); }
+.btn-ghost:hover { background: var(--surface3); color: var(--text1); }
+.btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+.btn-success { background: var(--green); color: #fff; border-color: var(--green); }
+.btn-success:hover { background: #15803d; }
+.btn-danger { background: transparent; border-color: #fca5a5; color: var(--red); }
+.btn-danger:hover { background: var(--red-bg); }
+
+/* SUCCESS SCREEN */
+.success-screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 48px 24px;
+  gap: 16px;
+}
+.success-screen.show { display: flex; }
+.success-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--green-bg);
+  border: 2px solid var(--green-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: var(--green);
+  animation: popIn .4s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.success-title { font-size: 20px; font-weight: 700; color: var(--text1); }
+.success-sub { font-size: 13px; color: var(--text2); max-width: 380px; line-height: 1.6; }
+
+/* PROGRESS BAR IMPORT */
+.import-progress { display: none; flex-direction: column; gap: 8px; padding: 18px; }
+.import-progress.show { display: flex; }
+.import-bar-bg { height: 6px; border-radius: 99px; background: var(--surface3); overflow: hidden; }
+.import-bar-fill { height: 100%; border-radius: 99px; background: var(--green); transition: width .3s ease; }
+.import-log { font-family: var(--mono); font-size: 11px; color: var(--text2); line-height: 1.8; max-height: 120px; overflow-y: auto; }
+.log-line { display: flex; gap: 8px; }
+.log-line.ok   i { color: var(--green); }
+.log-line.warn i { color: var(--amber); }
+.log-line.skip i { color: var(--text3); }
+.log-line span { color: var(--text2); }
+
+/* HIDDEN */
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <i class="ti ti-database-import" aria-hidden="true"></i>
+    CRM <span class="accent">Importar</span>
+  </div>
+  <div class="nav-crumb">
+    <i class="ti ti-chevron-right"></i>
+    <span style="color:#a09a8e">Restaurar / Fusionar datos</span>
+  </div>
+  <div class="nav-spacer"></div>
+  <a class="btn-back" href="crm_proyectos_v2.html">
+    <i class="ti ti-arrow-left" aria-hidden="true"></i> CRM Principal
+  </a>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">Importar datos JSON</h1>
+    <p class="page-subtitle">Restaura un backup completo o fusiona proyectos nuevos con los que ya tienes en el CRM.<br>Podrás revisar exactamente qué cambiará antes de confirmar.</p>
+  </div>
+
+  <!-- STEPS -->
+  <div class="steps" id="steps-bar">
+    <div class="step active" id="step-1">
+      <div class="step-num">1</div>
+      <div class="step-info">
+        <div class="step-label">Paso 1</div>
+        <div class="step-name">Cargar archivo</div>
+      </div>
+    </div>
+    <div class="step" id="step-2">
+      <div class="step-num">2</div>
+      <div class="step-info">
+        <div class="step-label">Paso 2</div>
+        <div class="step-name">Modo de fusión</div>
+      </div>
+    </div>
+    <div class="step" id="step-3">
+      <div class="step-num">3</div>
+      <div class="step-info">
+        <div class="step-label">Paso 3</div>
+        <div class="step-name">Vista previa</div>
+      </div>
+    </div>
+    <div class="step" id="step-4">
+      <div class="step-num">4</div>
+      <div class="step-info">
+        <div class="step-label">Paso 4</div>
+        <div class="step-name">Confirmar</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== PASO 1: CARGAR ====== -->
+  <div id="panel-1">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-icon" style="background:#eff6ff;color:#2563eb"><i class="ti ti-file-upload" aria-hidden="true"></i></div>
+        <div>
+          <h2>Selecciona el archivo de backup</h2>
+          <p>Archivo JSON exportado desde el CRM (crm_proyectos_backup.json)</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="drop-zone" id="drop-zone"
+             ondragover="dzOver(event)" ondragleave="dzLeave(event)" ondrop="dzDrop(event)">
+          <input type="file" accept=".json,application/json" onchange="onFileSelect(event)">
+          <div class="drop-icon"><i class="ti ti-cloud-upload" aria-hidden="true"></i></div>
+          <div class="drop-title">Arrastra tu archivo aquí</div>
+          <div class="drop-sub">o haz clic para seleccionarlo desde tu equipo</div>
+          <div class="drop-format">formato: .json · max 5 MB</div>
+        </div>
+
+        <div class="or-divider"><span>o pega el JSON directamente</span></div>
+
+        <div class="paste-area">
+          <label>// Pega aquí el contenido del JSON</label>
+          <textarea id="json-paste" placeholder='{"proyectos": [...], "checked": {...}}' oninput="onPaste(this.value)"></textarea>
+        </div>
+
+        <div class="validation-bar" id="val-bar">
+          <i id="val-icon"></i>
+          <div class="validation-text">
+            <strong id="val-title"></strong>
+            <div id="val-detail"></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="limpiar()"><i class="ti ti-refresh"></i> Limpiar</button>
+          <button class="btn btn-primary" id="btn-step2" disabled onclick="irPaso2()">
+            Continuar <i class="ti ti-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== PASO 2: MODO FUSIÓN ====== -->
+  <div id="panel-2" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-icon" style="background:#fffbeb;color:#d97706"><i class="ti ti-git-merge" aria-hidden="true"></i></div>
+        <div>
+          <h2>¿Cómo quieres importar?</h2>
+          <p>Elige cómo se manejarán los proyectos que ya existen en el CRM</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="merge-opts">
+          <label class="merge-opt selected" onclick="selMerge('merge',this)">
+            <input type="radio" name="merge" value="merge" checked>
+            <i class="ti ti-git-branch merge-opt-icon"></i>
+            <div class="merge-opt-title">Fusionar inteligente</div>
+            <div class="merge-opt-desc">Agrega proyectos nuevos. Los que ya existen se actualizan sumando fases y tareas sin borrar las actuales.</div>
+          </label>
+          <label class="merge-opt" onclick="selMerge('replace',this)">
+            <input type="radio" name="merge" value="replace">
+            <i class="ti ti-replace merge-opt-icon"></i>
+            <div class="merge-opt-title">Reemplazar existentes</div>
+            <div class="merge-opt-desc">Proyectos del JSON reemplazan completamente a los que ya existen con el mismo ID.</div>
+          </label>
+          <label class="merge-opt" onclick="selMerge('skip',this)">
+            <input type="radio" name="merge" value="skip">
+            <i class="ti ti-circle-off merge-opt-icon"></i>
+            <div class="merge-opt-title">Solo nuevos</div>
+            <div class="merge-opt-desc">Importa únicamente proyectos que NO existen todavía. Los existentes quedan intactos.</div>
+          </label>
+          <label class="merge-opt" onclick="selMerge('overwrite',this)">
+            <input type="radio" name="merge" value="overwrite">
+            <i class="ti ti-alert-triangle merge-opt-icon"></i>
+            <div class="merge-opt-title">Reemplazar todo</div>
+            <div class="merge-opt-desc">Borra todos los datos actuales y los sustituye completamente por los del archivo JSON.</div>
+          </label>
+        </div>
+
+        <div id="overwrite-warn" class="validation-bar warn hidden">
+          <i class="ti ti-alert-triangle"></i>
+          <div class="validation-text">
+            <strong>Atención: acción destructiva</strong>
+            <span>Esta opción eliminará TODOS los proyectos, fases y tareas actuales. El proceso es irreversible.</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="irPaso1()"><i class="ti ti-arrow-left"></i> Atrás</button>
+          <button class="btn btn-primary" onclick="irPaso3()">Ver vista previa <i class="ti ti-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== PASO 3: PREVIEW ====== -->
+  <div id="panel-3" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-icon" style="background:#f0fdf4;color:#16a34a"><i class="ti ti-list-search" aria-hidden="true"></i></div>
+        <div>
+          <h2>Vista previa de cambios</h2>
+          <p>Revisa exactamente qué se importará antes de confirmar</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="summary-grid" id="summary-grid"></div>
+        <div class="preview-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#dcfce7;border:1px solid #bbf7d0"></div> Proyecto nuevo</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fffbeb;border:1px solid #fde68a"></div> Se fusionará</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#eff6ff;border:1px solid #bfdbfe"></div> Se reemplazará</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f5f3ef;border:1px solid #e5e0d6"></div> Sin cambios</div>
+        </div>
+        <div class="preview-list" id="preview-list"></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" onclick="irPaso2()"><i class="ti ti-arrow-left"></i> Atrás</button>
+          <button class="btn btn-success" onclick="irPaso4()"><i class="ti ti-check"></i> Confirmar importación</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== PASO 4: IMPORTANDO ====== -->
+  <div id="panel-4" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-icon" style="background:#f0fdf4;color:#16a34a"><i class="ti ti-database-import" aria-hidden="true"></i></div>
+        <div>
+          <h2>Importando datos</h2>
+          <p>Aplicando cambios al CRM…</p>
+        </div>
+      </div>
+      <div class="import-progress show" id="import-progress">
+        <div class="import-bar-bg"><div class="import-bar-fill" id="import-bar" style="width:0%"></div></div>
+        <div class="import-log" id="import-log"></div>
+      </div>
+      <div class="success-screen" id="success-screen">
+        <div class="success-icon"><i class="ti ti-check" aria-hidden="true"></i></div>
+        <div class="success-title">¡Importación completada!</div>
+        <div class="success-sub" id="success-msg"></div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn btn-ghost" onclick="limpiarTodo()"><i class="ti ti-refresh"></i> Importar otro</button>
+          <a class="btn btn-primary" href="crm_proyectos_v2.html"><i class="ti ti-layout-dashboard"></i> Ir al CRM</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+/* =====================================================
+   ESTADO
+   ===================================================== */
+let jsonData    = null;   // datos parseados del JSON
+let mergeMode   = 'merge';
+let planPreview = [];     // array de { proj, action }
+
+function load(k){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){return null} }
+function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function escH(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* =====================================================
+   DRAG & DROP ZONA
+   ===================================================== */
+function dzOver(e){ e.preventDefault(); document.getElementById('drop-zone').classList.add('hover'); }
+function dzLeave(e){ document.getElementById('drop-zone').classList.remove('hover'); }
+function dzDrop(e){
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('hover');
+  const file = e.dataTransfer.files[0];
+  if(file) leerArchivo(file);
+}
+function onFileSelect(e){ const file = e.target.files[0]; if(file) leerArchivo(file); }
+
+function leerArchivo(file){
+  if(file.size > 5*1024*1024){ mostrarError('El archivo supera el límite de 5 MB.'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => procesarJSON(ev.target.result);
+  reader.readAsText(file);
+}
+
+function onPaste(val){ if(val.trim()) procesarJSON(val); else ocultarValidacion(); }
+
+/* =====================================================
+   VALIDACIÓN JSON
+   ===================================================== */
+function procesarJSON(raw){
+  try {
+    const data = JSON.parse(raw);
+    const errores = validarEstructura(data);
+    if(errores.length){
+      mostrarWarn(errores);
+      jsonData = null;
+      document.getElementById('btn-step2').disabled = true;
+    } else {
+      jsonData = data;
+      mostrarOk(data);
+      document.getElementById('btn-step2').disabled = false;
+    }
+  } catch(e) {
+    mostrarError('JSON inválido: ' + e.message.substring(0,80));
+    jsonData = null;
+    document.getElementById('btn-step2').disabled = true;
+  }
+}
+
+function validarEstructura(data){
+  const err = [];
+  if(!data || typeof data !== 'object') { err.push('El archivo no contiene un objeto JSON válido.'); return err; }
+  if(!Array.isArray(data.proyectos)) err.push('Falta el campo "proyectos" (array).');
+  else {
+    data.proyectos.forEach((p,i)=>{
+      if(!p.id)     err.push(`Proyecto #${i+1}: falta campo "id".`);
+      if(!p.nombre) err.push(`Proyecto #${i+1}: falta campo "nombre".`);
+      if(!Array.isArray(p.fases)) err.push(`Proyecto "${p.nombre||i}": campo "fases" debe ser un array.`);
+    });
+  }
+  if(data.checked !== undefined && typeof data.checked !== 'object') err.push('El campo "checked" debe ser un objeto.');
+  return err;
+}
+
+function mostrarOk(data){
+  const bar = document.getElementById('val-bar');
+  const totalFases = data.proyectos.reduce((a,p)=>a+(p.fases?.length||0),0);
+  const totalTareas = data.proyectos.reduce((a,p)=>a+(p.fases||[]).reduce((b,f)=>b+(f.sections||[]).reduce((c,s)=>c+(s.tasks?.length||0),0),0),0);
+  bar.className='validation-bar ok show';
+  document.getElementById('val-icon').className='ti ti-circle-check';
+  document.getElementById('val-title').textContent='Archivo válido — listo para importar';
+  document.getElementById('val-detail').innerHTML=`
+    ${data.proyectos.length} proyecto(s) · ${totalFases} fase(s) · ${totalTareas} tarea(s) encontradas
+  `;
+}
+function mostrarWarn(errores){
+  const bar = document.getElementById('val-bar');
+  bar.className='validation-bar warn show';
+  document.getElementById('val-icon').className='ti ti-alert-triangle';
+  document.getElementById('val-title').textContent='El archivo tiene problemas de estructura';
+  document.getElementById('val-detail').innerHTML='<ul>'+errores.map(e=>`<li>${escH(e)}</li>`).join('')+'</ul>';
+}
+function mostrarError(msg){
+  const bar = document.getElementById('val-bar');
+  bar.className='validation-bar err show';
+  document.getElementById('val-icon').className='ti ti-circle-x';
+  document.getElementById('val-title').textContent='Error al leer el archivo';
+  document.getElementById('val-detail').textContent=msg;
+}
+function ocultarValidacion(){ document.getElementById('val-bar').classList.remove('show'); }
+
+/* =====================================================
+   MODO FUSIÓN
+   ===================================================== */
+function selMerge(mode, label){
+  mergeMode = mode;
+  document.querySelectorAll('.merge-opt').forEach(el=>el.classList.remove('selected'));
+  label.classList.add('selected');
+  document.getElementById('overwrite-warn').classList.toggle('hidden', mode !== 'overwrite');
+}
+
+/* =====================================================
+   CONSTRUIR PLAN DE PREVIEW
+   ===================================================== */
+function construirPlan(){
+  const actuales = load('crm_v2_proyectos') || [];
+  planPreview = [];
+
+  if(mergeMode === 'overwrite'){
+    jsonData.proyectos.forEach(p=>planPreview.push({proj:p, action:'replace', fasesNuevas:p.fases.length, fasesExistentes:0}));
+    return;
+  }
+
+  jsonData.proyectos.forEach(p=>{
+    const existe = actuales.find(a=>a.id===p.id);
+    if(!existe){
+      planPreview.push({proj:p, action:'new', fasesNuevas:p.fases.length, fasesExistentes:0});
+    } else if(mergeMode==='skip'){
+      planPreview.push({proj:p, action:'skip', fasesNuevas:0, fasesExistentes:existe.fases.length});
+    } else if(mergeMode==='replace'){
+      planPreview.push({proj:p, action:'replace', fasesNuevas:p.fases.length, fasesExistentes:existe.fases.length});
+    } else { // merge
+      const fasesNuevas = p.fases.filter(f=>!existe.fases.find(ef=>ef.id===f.id));
+      planPreview.push({proj:p, action:'merge', fasesNuevas:fasesNuevas.length, fasesExistentes:existe.fases.length});
+    }
+  });
+}
+
+/* =====================================================
+   RENDER PREVIEW
+   ===================================================== */
+function renderPreview(){
+  const n  = planPreview.filter(x=>x.action==='new').length;
+  const m  = planPreview.filter(x=>x.action==='merge').length;
+  const sk = planPreview.filter(x=>x.action==='skip').length;
+  const r  = planPreview.filter(x=>x.action==='replace').length;
+
+  document.getElementById('summary-grid').innerHTML=`
+    <div class="summary-card"><div class="s-num s-total">${planPreview.length}</div><div class="s-label">En el archivo</div></div>
+    <div class="summary-card"><div class="s-num s-new">${n+r}</div><div class="s-label">Nuevos / reemplazos</div></div>
+    <div class="summary-card"><div class="s-num s-merge">${m}</div><div class="s-label">A fusionar</div></div>
+    <div class="summary-card"><div class="s-num s-skip">${sk}</div><div class="s-label">Sin cambios</div></div>
+  `;
+
+  const list = document.getElementById('preview-list');
+  list.innerHTML = '';
+  planPreview.forEach((item,i)=>{
+    const p = item.proj;
+    const totalTareas = (p.fases||[]).reduce((a,f)=>a+(f.sections||[]).reduce((b,s)=>b+(s.tasks?.length||0),0),0);
+    const badgeMap = {
+      new:     '<span class="preview-status-badge badge-new">Nuevo</span>',
+      merge:   '<span class="preview-status-badge badge-merge">Fusionar</span>',
+      skip:    '<span class="preview-status-badge badge-skip">Sin cambios</span>',
+      replace: '<span class="preview-status-badge badge-replace">Reemplazar</span>',
+    };
+    const div = document.createElement('div');
+    div.className='preview-proj';
+    div.style.animationDelay=`${i*40}ms`;
+    div.innerHTML=`
+      <div class="preview-proj-head" onclick="togglePrev('pb${i}','pc${i}')">
+        ${badgeMap[item.action]}
+        <span class="preview-proj-name">${escH(p.nombre)}</span>
+        <span class="preview-proj-meta">${p.fases?.length||0} fases · ${totalTareas} tareas</span>
+        <i class="ti ti-chevron-down preview-chevron" id="pc${i}"></i>
+      </div>
+      <div class="preview-proj-body" id="pb${i}">
+        <div style="font-size:12px;color:var(--text2);margin-bottom:8px">${escH(p.cliente||'Sin descripción')}</div>
+        ${(p.fases||[]).map(f=>{
+          const t=(f.sections||[]).reduce((a,s)=>a+(s.tasks?.length||0),0);
+          return `<div class="preview-phase"><i class="ti ti-git-fork"></i>${escH(f.title)}<span class="preview-phase-count">${t} tareas</span></div>`;
+        }).join('')||'<div class="preview-phase" style="color:var(--text3)"><i class="ti ti-info-circle"></i>Sin fases</div>'}
+        ${item.action==='merge'?`<div style="font-size:11px;color:var(--amber);margin-top:8px;display:flex;align-items:center;gap:5px"><i class="ti ti-git-branch"></i>Se añadirán ${item.fasesNuevas} fase(s) nueva(s) a las ${item.fasesExistentes} existentes</div>`:''}
+        ${item.action==='skip'?`<div style="font-size:11px;color:var(--text3);margin-top:8px;display:flex;align-items:center;gap:5px"><i class="ti ti-lock"></i>Este proyecto no se modificará</div>`:''}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+window.togglePrev = function(bodyId, chevId){
+  const b=document.getElementById(bodyId), c=document.getElementById(chevId);
+  b.classList.toggle('open'); c.classList.toggle('open');
+};
+
+/* =====================================================
+   EJECUTAR IMPORTACIÓN
+   ===================================================== */
+async function ejecutarImportacion(){
+  const actuales = load('crm_v2_proyectos') || [];
+  const log = document.getElementById('import-log');
+  const bar = document.getElementById('import-bar');
+  let proyectosFinales = [...actuales];
+  const total = planPreview.length;
+  const logLines = [];
+
+  function addLog(tipo, msg){
+    const iconMap={ok:'ti-circle-check',warn:'ti-alert-triangle',skip:'ti-minus'};
+    logLines.push(`<div class="log-line ${tipo}"><i class="ti ${iconMap[tipo]||'ti-circle-check'}"></i><span>${escH(msg)}</span></div>`);
+    log.innerHTML = logLines.join('');
+    log.scrollTop = log.scrollHeight;
+  }
+
+  if(mergeMode==='overwrite'){
+    proyectosFinales = [...jsonData.proyectos];
+    addLog('warn','Reemplazo total: todos los datos han sido sustituidos.');
+    bar.style.width='100%';
+  } else {
+    for(let i=0; i<planPreview.length; i++){
+      const item = planPreview[i];
+      const p    = item.proj;
+      await new Promise(r=>setTimeout(r,120));
+      bar.style.width = Math.round(((i+1)/total)*100)+'%';
+
+      if(item.action==='new'){
+        proyectosFinales.push(p);
+        addLog('ok', `Proyecto añadido: ${p.nombre}`);
+      } else if(item.action==='skip'){
+        addLog('skip', `Sin cambios: ${p.nombre}`);
+      } else if(item.action==='replace'){
+        proyectosFinales = proyectosFinales.map(a=>a.id===p.id?p:a);
+        addLog('ok', `Reemplazado: ${p.nombre}`);
+      } else if(item.action==='merge'){
+        const idx = proyectosFinales.findIndex(a=>a.id===p.id);
+        if(idx>-1){
+          const existente = proyectosFinales[idx];
+          const fasesNuevas = p.fases.filter(f=>!existente.fases.find(ef=>ef.id===f.id));
+          existente.fases.push(...fasesNuevas);
+          // merge de tareas en fases existentes
+          p.fases.forEach(f=>{
+            const fExistente = existente.fases.find(ef=>ef.id===f.id);
+            if(fExistente){
+              f.sections.forEach(s=>{
+                let secExistente = fExistente.sections.find(se=>se.label.toLowerCase()===s.label.toLowerCase());
+                if(!secExistente){ fExistente.sections.push({...s}); }
+                else {
+                  const idsExistentes = new Set(secExistente.tasks.map(t=>t.id));
+                  s.tasks.forEach(t=>{ if(!idsExistentes.has(t.id)) secExistente.tasks.push(t); });
+                }
+              });
+            }
+          });
+          addLog('ok', `Fusionado: ${p.nombre} (+${item.fasesNuevas} fases nuevas)`);
+        }
+      }
+    }
+  }
+
+  // Merge de checked
+  const checkedActual = load('crm_v2_checked') || {};
+  const checkedNuevo  = jsonData.checked || {};
+  const checkedFinal  = {...checkedActual, ...checkedNuevo};
+
+  save('crm_v2_proyectos', proyectosFinales);
+  save('crm_v2_checked',   checkedFinal);
+
+  await new Promise(r=>setTimeout(r,400));
+
+  const nNuevos   = planPreview.filter(x=>x.action==='new').length;
+  const nFusionados = planPreview.filter(x=>x.action==='merge').length;
+  const nReemplazados = planPreview.filter(x=>['replace'].includes(x.action)).length;
+
+  document.getElementById('import-progress').classList.remove('show');
+  document.getElementById('success-msg').textContent =
+    `Se importaron ${nNuevos} proyecto(s) nuevo(s), ${nFusionados} fusionado(s) y ${nReemplazados} reemplazado(s). El CRM está actualizado.`;
+  document.getElementById('success-screen').classList.add('show');
+  setStep(4, true);
+}
+
+/* =====================================================
+   NAVEGACIÓN ENTRE PASOS
+   ===================================================== */
+function setStep(n, done=false){
+  for(let i=1;i<=4;i++){
+    const el=document.getElementById('step-'+i);
+    el.classList.remove('active','done');
+    if(i<n) el.classList.add('done');
+    else if(i===n && !done) el.classList.add('active');
+    else if(i===n && done) el.classList.add('done');
+  }
+}
+function mostrarPanel(n){
+  [1,2,3,4].forEach(i=>document.getElementById('panel-'+i).classList.toggle('hidden',i!==n));
+}
+
+function irPaso1(){ setStep(1); mostrarPanel(1); }
+function irPaso2(){
+  if(!jsonData) return;
+  setStep(2); mostrarPanel(2);
+}
+function irPaso3(){
+  construirPlan();
+  renderPreview();
+  setStep(3); mostrarPanel(3);
+}
+function irPaso4(){
+  setStep(4); mostrarPanel(4);
+  ejecutarImportacion();
+}
+
+function limpiar(){
+  jsonData=null;
+  document.getElementById('json-paste').value='';
+  ocultarValidacion();
+  document.getElementById('btn-step2').disabled=true;
+  const dz=document.getElementById('drop-zone');
+  dz.querySelector('input').value='';
+}
+
+function limpiarTodo(){
+  limpiar();
+  planPreview=[];
+  mergeMode='merge';
+  document.querySelectorAll('.merge-opt').forEach((el,i)=>el.classList.toggle('selected',i===0));
+  document.getElementById('overwrite-warn').classList.add('hidden');
+  document.getElementById('import-log').innerHTML='';
+  document.getElementById('import-bar').style.width='0%';
+  document.getElementById('import-progress').classList.add('show');
+  document.getElementById('success-screen').classList.remove('show');
+  irPaso1();
+}
+</script>
+</body>
+</html>

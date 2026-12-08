@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Importar datos — Sullana CRM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --font: 'Outfit', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --bg: #f5f3ef;
+  --surface: #ffffff;
+  --surface2: #f9f8f5;
+  --surface3: #f0ede6;
+  --border: #e5e0d6;
+  --border2: #d4cec2;
+  --text1: #1c1a16;
+  --text2: #6b6456;
+  --text3: #a09a8e;
+  --ink: #2d2a24;
+  --blue: #2563eb;
+  --blue-bg: #eff6ff;
+  --blue-border: #bfdbfe;
+  --green: #16a34a;
+  --green-bg: #f0fdf4;
+  --green-border: #bbf7d0;
+  --amber: #d97706;
+  --amber-bg: #fffbeb;
+  --amber-border: #fde68a;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --red-border: #fecaca;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text1);min-height:100vh;display:flex;flex-direction:column}
+
+.nav{background:var(--ink);padding:0 24px;height:54px;display:flex;align-items:center;gap:12px;flex-shrink:0;position:sticky;top:0;z-index:50}
+.nav-brand{font-size:14px;font-weight:600;color:#f5f3ef;display:flex;align-items:center;gap:8px}
+.nav-brand .accent{color:#f59e0b}
+.nav-crumb{font-size:12px;color:#6b6456;display:flex;align-items:center;gap:6px}
+.nav-spacer{flex:1}
+.btn-back{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#d4cec2;cursor:pointer;padding:6px 12px;border-radius:var(--radius-sm);font-size:12px;font-family:var(--font);display:flex;align-items:center;gap:6px;text-decoration:none;transition:all .15s}
+.btn-back:hover{background:rgba(255,255,255,.14);color:#fff}
+
+.page{flex:1;max-width:900px;width:100%;margin:0 auto;padding:32px 24px 80px;display:flex;flex-direction:column;gap:24px}
+.page-title{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+.page-subtitle{font-size:14px;color:var(--text2);line-height:1.6}
+
+.steps{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.step{flex:1;padding:14px 16px;display:flex;align-items:center;gap:10px;border-right:1px solid var(--border)}
+.step:last-child{border-right:none}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--surface3);color:var(--text3);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.step-name{font-size:13px;font-weight:500;color:var(--text2)}
+.step.active .step-num{background:var(--blue);color:#fff}
+.step.active .step-name{color:var(--text1);font-weight:600}
+.step.done .step-num{background:var(--green);color:#fff}
+.step.done .step-name{color:var(--green)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.card-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.card-head-icon{width:34px;height:34px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.card-head h2{font-size:15px;font-weight:600}
+.card-head p{font-size:12px;color:var(--text2);margin-top:1px}
+.card-body{padding:22px}
+
+.drop-zone{border:2px dashed var(--border2);border-radius:var(--radius);padding:44px 24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface2);position:relative}
+.drop-zone:hover,.drop-zone.hover{border-color:var(--blue);background:var(--blue-bg)}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-icon{width:52px;height:52px;border-radius:var(--radius);background:var(--surface3);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:24px;color:var(--text3)}
+.drop-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.drop-sub{font-size:13px;color:var(--text2)}
+.drop-format{font-size:11px;color:var(--text3);margin-top:10px;font-family:var(--mono)}
+
+.or-divider{display:flex;align-items:center;gap:12px;margin:20px 0}
+.or-divider::before,.or-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.or-divider span{font-size:12px;color:var(--text3)}
+
+.paste-area{background:var(--ink);border:1px solid #3a3630;border-radius:var(--radius-sm);padding:14px}
+.paste-area label{font-size:11px;color:#8b8475;font-family:var(--mono);display:block;margin-bottom:8px}
+.paste-area textarea{width:100%;background:transparent;border:none;outline:none;color:#d4cec2;font-family:var(--mono);font-size:12px;line-height:1.6;resize:vertical;min-height:100px;max-height:220px}
+
+.validation-bar{display:none;padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;align-items:flex-start;gap:10px;margin-top:14px}
+.validation-bar.show{display:flex}
+.validation-bar.ok{background:var(--green-bg);border:1px solid var(--green-border);color:#166534}
+.validation-bar.warn{background:var(--amber-bg);border:1px solid var(--amber-border);color:#92400e}
+.validation-bar.err{background:var(--red-bg);border:1px solid var(--red-border);color:#991b1b}
+.validation-text strong{display:block;font-weight:600;margin-bottom:2px}
+.validation-text ul{margin:6px 0 0 14px;font-size:12px}
+
+.merge-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.merge-opt{border:2px solid var(--border);border-radius:var(--radius-sm);padding:14px;cursor:pointer;transition:all .15s;background:var(--surface2);position:relative}
+.merge-opt:hover{border-color:var(--border2);background:var(--surface)}
+.merge-opt.selected{border-color:var(--blue);background:var(--blue-bg)}
+.merge-opt input[type=radio]{position:absolute;opacity:0}
+.merge-opt-icon{font-size:20px;color:var(--text3);margin-bottom:8px;display:block}
+.merge-opt.selected .merge-opt-icon{color:var(--blue)}
+.merge-opt-title{font-size:13px;font-weight:600;margin-bottom:3px}
+.merge-opt-desc{font-size:11px;color:var(--text2);line-height:1.5}
+
+.preview-legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.legend-dot{width:10px;height:10px;border-radius:3px}
+.preview-list{display:flex;flex-direction:column;gap:8px}
+.preview-proj{border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.preview-proj-head{padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.preview-proj-head:hover{background:var(--surface2)}
+.preview-status-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.05em}
+.badge-new{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.badge-merge{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-border)}
+.badge-skip{background:var(--surface3);color:var(--text3);border:1px solid var(--border)}
+.badge-replace{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border)}
+.preview-proj-name{font-size:13px;font-weight:600;flex:1}
+.preview-proj-meta{font-size:11px;color:var(--text3)}
+.preview-chevron{font-size:13px;color:var(--text3);transition:transform .2s}
+.preview-chevron.open{transform:rotate(180deg)}
+.preview-proj-body{display:none;padding:10px 14px 14px;background:var(--surface2);border-top:1px solid var(--border)}
+.preview-proj-body.open{display:block}
+.preview-phase{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2)}
+.preview-phase:last-child{border-bottom:none}
+.preview-phase-count{margin-left:auto;font-size:11px;color:var(--text3)}
+
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.summary-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;text-align:center}
+.summary-card .s-num{font-size:24px;font-weight:700;line-height:1;margin-bottom:4px}
+.summary-card .s-label{font-size:11px;color:var(--text2)}
+.s-new{color:var(--green)}.s-merge{color:var(--amber)}.s-skip{color:var(--text3)}.s-total{color:var(--blue)}
+
+.btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+.btn{padding:10px 22px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;font-family:var(--font);cursor:pointer;display:flex;align-items:center;gap:7px;border:1px solid transparent;transition:all .15s;text-decoration:none}
+.btn-ghost{background:transparent;border-color:var(--border2);color:var(--text2)}
+.btn-ghost:hover{background:var(--surface3);color:var(--text1)}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-primary:hover{background:#1d4ed8}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-success{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-success:hover{background:#15803d}
+
+.success-screen{display:none;flex-direction:column;align-items:center;text-align:center;padding:44px 24px;gap:16px}
+.success-screen.show{display:flex}
+.success-icon{width:64px;height:64px;border-radius:50%;background:var(--green-bg);border:2px solid var(--green-border);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--green)}
+.success-title{font-size:20px;font-weight:700}
+.success-sub{font-size:13px;color:var(--text2);max-width:420px;line-height:1.6}
+
+.import-progress{display:none;flex-direction:column;gap:8px;padding:18px}
+.import-progress.show{display:flex}
+.import-bar-bg{height:6px;border-radius:99px;background:var(--surface3);overflow:hidden}
+.import-bar-fill{height:100%;border-radius:99px;background:var(--green);transition:width .3s ease}
+.import-log{font-family:var(--mono);font-size:11px;color:var(--text2);line-height:1.8;max-height:140px;overflow-y:auto}
+.log-line{display:flex;gap:8px}
+.log-line.ok i{color:var(--green)}.log-line.warn i{color:var(--amber)}.log-line.skip i{color:var(--text3)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand"><i class="ti ti-database-import"></i> CRM <span class="accent">Importar</span></div>
+  <div class="nav-crumb"><i class="ti ti-chevron-right"></i><span style="color:#a09a8e">Restaurar / Fusionar</span></div>
+  <div class="nav-spacer"></div>
+  <a class="btn-back" href="crm_kanban.html"><i class="ti ti-layout-kanban"></i> Kanban</a>
+  <a class="btn-back" href="crm_mongodb.html"><i class="ti ti-cloud-bolt" style="color:#4ade80"></i> Sync</a>
+  <a class="btn-back" href="crm_index.html"><i class="ti ti-arrow-left"></i> CRM Principal</a>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">Importar datos JSON</h1>
+    <p class="page-subtitle">Restaura un backup completo o fusiona proyectos nuevos con los que ya tienes. Al terminar se sincronizará automáticamente con MongoDB Atlas.</p>
+  </div>
+
+  <div class="steps" id="steps-bar">
+    <div class="step active" id="step-1"><div class="step-num">1</div><div><div class="step-label">Paso 1</div><div class="step-name">Cargar archivo</div></div></div>
+    <div class="step" id="step-2"><div class="step-num">2</div><div><div class="step-label">Paso 2</div><div class="step-name">Modo de fusión</div></div></div>
+    <div class="step" id="step-3"><div class="step-num">3</div><div><div class="step-label">Paso 3</div><div class="step-name">Vista previa</div></div></div>
+    <div class="step" id="step-4"><div class="step-num">4</div><div><div class="step-label">Paso 4</div><div class="step-name">Confirmar</div></div></div>
+  </div>
+
+  <!-- PASO 1 -->
+  <div id="panel-1">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-icon" style="background:#eff6ff;color:#2563eb"><i class="ti ti-file-upload"></i></div>
+        <div><h2>Selecciona el archivo de backup</h2><p>Archivo JSON exportado desde el CRM</p></div>
+      </div>
+      <div class="card-body">
+        <div class="drop-zone" id="drop-zone">
+          <input type="file" id="file-input" accept=".json,application/json">
+          <div class="drop-icon"><i class="ti ti-cloud-upload"></i></div>
+          <div class="drop-title">Arrastra tu archivo aquí</div>
+          <div class="drop-sub">o haz clic para seleccionarlo desde tu equipo</div>
+          <div class="drop-format">formato: .json · max 5 MB</div>
+        </div>
+
+        <div class="or-divider"><span>o pega el JSON directamente</span></div>
+
+        <div class="paste-area">
+          <label>// Pega aquí el contenido del JSON</label>
+          <textarea id="json-paste" placeholder='{"proyectos": [...], "checked": {...}}'></textarea>
+        </div>
+
+        <div class="validation-bar" id="val-bar">
+          <i id="val-icon"></i>
+          <div class="validation-text">
+            <strong id="val-title"></strong>
+            <div id="val-detail"></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="btn-clear" type="button"><i class="ti ti-refresh"></i> Limpiar</button>
+          <button class="btn btn-primary" id="btn-step2" disabled type="button">Continuar <i class="ti ti-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 2 -->
+  <div id="panel-2" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-icon" style="background:#fffbeb;color:#d97706"><i class="ti ti-git-merge"></i></div>
+        <div><h2>¿Cómo quieres importar?</h2><p>Elige cómo se manejarán los proyectos que ya existen</p></div>
+      </div>
+      <div class="card-body">
+        <div class="merge-opts" id="merge-opts">
+          <label class="merge-opt selected" data-mode="merge">
+            <input type="radio" name="merge" value="merge" checked>
+            <i class="ti ti-git-branch merge-opt-icon"></i>
+            <div class="merge-opt-title">Fusionar inteligente</div>
+            <div class="merge-opt-desc">Agrega proyectos nuevos y suma fases y tareas a los existentes sin borrar las actuales.</div>
+          </label>
+          <label class="merge-opt" data-mode="replace">
+            <input type="radio" name="merge" value="replace">
+            <i class="ti ti-replace merge-opt-icon"></i>
+            <div class="merge-opt-title">Reemplazar existentes</div>
+            <div class="merge-opt-desc">Proyectos del JSON reemplazan completamente a los que ya existen con el mismo ID.</div>
+          </label>
+          <label class="merge-opt" data-mode="skip">
+            <input type="radio" name="merge" value="skip">
+            <i class="ti ti-circle-off merge-opt-icon"></i>
+            <div class="merge-opt-title">Solo nuevos</div>
+            <div class="merge-opt-desc">Importa únicamente proyectos que NO existen todavía. Los existentes quedan intactos.</div>
+          </label>
+          <label class="merge-opt" data-mode="overwrite">
+            <input type="radio" name="merge" value="overwrite">
+            <i class="ti ti-alert-triangle merge-opt-icon"></i>
+            <div class="merge-opt-title">Reemplazar todo</div>
+            <div class="merge-opt-desc">Borra todos los datos actuales (local y nube) y los sustituye por los del archivo JSON.</div>
+          </label>
+        </div>
+
+        <div id="overwrite-warn" class="validation-bar warn hidden">
+          <i class="ti ti-alert-triangle"></i>
+          <div class="validation-text">
+            <strong>Atención: acción destructiva</strong>
+            <span>Esta opción sustituirá TODOS los proyectos actuales y sobrescribirá tu estado en MongoDB Atlas.</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="btn-back1" type="button"><i class="ti ti-arrow-left"></i> Atrás</button>
+          <button class="btn btn-primary" id="btn-step3" type="button">Ver vista previa <i class="ti ti-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 3 -->
+  <div id="panel-3" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-icon" style="background:#f0fdf4;color:#16a34a"><i class="ti ti-list-search"></i></div>
+        <div><h2>Vista previa de cambios</h2><p>Revisa exactamente qué se importará antes de confirmar</p></div>
+      </div>
+      <div class="card-body">
+        <div class="summary-grid" id="summary-grid"></div>
+        <div class="preview-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#dcfce7;border:1px solid #bbf7d0"></div> Proyecto nuevo</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#fffbeb;border:1px solid #fde68a"></div> Se fusionará</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#eff6ff;border:1px solid #bfdbfe"></div> Se reemplazará</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f5f3ef;border:1px solid #e5e0d6"></div> Sin cambios</div>
+        </div>
+        <div class="preview-list" id="preview-list"></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="btn-back2" type="button"><i class="ti ti-arrow-left"></i> Atrás</button>
+          <button class="btn btn-success" id="btn-step4" type="button"><i class="ti ti-check"></i> Confirmar importación</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 4 -->
+  <div id="panel-4" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-icon" style="background:#f0fdf4;color:#16a34a"><i class="ti ti-database-import"></i></div>
+        <div><h2>Importando datos</h2><p>Aplicando cambios y sincronizando con MongoDB Atlas…</p></div>
+      </div>
+      <div class="import-progress show" id="import-progress">
+        <div class="import-bar-bg"><div class="import-bar-fill" id="import-bar" style="width:0%"></div></div>
+        <div class="import-log" id="import-log"></div>
+      </div>
+      <div class="success-screen" id="success-screen">
+        <div class="success-icon"><i class="ti ti-check"></i></div>
+        <div class="success-title">¡Importación completada!</div>
+        <div class="success-sub" id="success-msg"></div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn btn-ghost" id="btn-reset" type="button"><i class="ti ti-refresh"></i> Importar otro</button>
+          <a class="btn btn-primary" href="crm_index.html"><i class="ti ti-layout-dashboard"></i> Ir al CRM</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/storage.js"></script>
+<script src="../js/crm_mongodb.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/crm_importar.js"></script>
+</body>
+</html>

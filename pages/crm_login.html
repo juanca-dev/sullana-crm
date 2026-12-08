@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iniciar Sesión — Sullana CRM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap');
+:root{
+  --font:'DM Sans',sans-serif;--display:'Syne',sans-serif;
+  --bg:#080b12;--card:#0f1624;--s2:#161f33;--border:rgba(255,255,255,.08);
+  --t1:#f1f5f9;--t2:#94a3b8;--t3:#64748b;
+  --blue:#38bdf8;--blue-d:rgba(56,189,248,.14);
+  --green:#22c55e;--green-d:rgba(34,197,94,.14);
+  --red:#f87171;--red-d:rgba(248,113,113,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--t1);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  background-image:radial-gradient(circle at 20% 20%, rgba(56,189,248,.08), transparent 45%),
+                   radial-gradient(circle at 80% 80%, rgba(34,197,94,.06), transparent 45%);
+}
+.login-card{
+  width:100%;max-width:420px;background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:28px;box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.brand-icon{
+  width:38px;height:38px;border-radius:10px;background:var(--blue-d);border:1px solid rgba(56,189,248,.3);
+  color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.brand h1{font-family:var(--display);font-size:20px;font-weight:800;letter-spacing:-.02em}
+.brand h1 span{color:var(--blue)}
+.subtitle{font-size:13px;color:var(--t2);margin-bottom:16px;line-height:1.5}
+.srv-pill{
+  display:inline-flex;align-items:center;gap:7px;font-size:11px;padding:5px 10px;border-radius:99px;
+  margin-bottom:18px;border:1px solid var(--border);background:var(--s2);color:var(--t2);
+}
+.srv-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--t3)}
+.srv-pill.online{background:var(--green-d);border-color:rgba(34,197,94,.3);color:var(--green)}
+.srv-pill.online .dot{background:var(--green)}
+.srv-pill.offline{background:var(--red-d);border-color:rgba(248,113,113,.3);color:var(--red)}
+.srv-pill.offline .dot{background:var(--red)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.tab-btn{
+  background:var(--s2);border:1px solid var(--border);color:var(--t2);padding:9px;border-radius:8px;
+  font-size:13px;font-weight:500;font-family:var(--font);cursor:pointer;transition:all .15s;
+}
+.tab-btn.active{background:var(--blue-d);border-color:rgba(56,189,248,.4);color:var(--blue)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.field input,.field select{
+  width:100%;background:var(--s2);border:1px solid var(--border);border-radius:8px;
+  padding:10px 12px;font-size:13px;color:var(--t1);font-family:var(--font);outline:none;transition:border-color .15s;
+}
+.field input:focus,.field select:focus{border-color:var(--blue)}
+.btn-submit{
+  width:100%;padding:11px;border-radius:8px;border:none;background:linear-gradient(135deg,#0284c7,#0ea5e9);
+  color:#fff;font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;transition:opacity .15s;
+}
+.btn-submit:hover:not(:disabled){opacity:.92}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed}
+.msg{
+  display:none;margin-top:14px;padding:10px 12px;border-radius:8px;font-size:12px;line-height:1.4;
+}
+.msg.show{display:block}
+.msg.ok{background:var(--green-d);border:1px solid rgba(34,197,94,.3);color:var(--green)}
+.msg.err{background:var(--red-d);border:1px solid rgba(248,113,113,.3);color:var(--red)}
+.footer-alt{
+  margin-top:18px;padding-top:16px;border-top:1px solid var(--border);text-align:center;
+}
+.btn-link{
+  background:transparent;border:none;color:var(--t3);font-size:12px;font-family:var(--font);
+  cursor:pointer;text-decoration:underline;transition:color .15s;
+}
+.btn-link:hover{color:var(--t2)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="login-card">
+  <div class="brand">
+    <div class="brand-icon"><i class="ti ti-layout-dashboard"></i></div>
+    <h1>Sullana <span>CRM</span></h1>
+  </div>
+  <p class="subtitle">Control de proyectos sincronizado en tiempo real con MongoDB Atlas.</p>
+
+  <div class="srv-pill" id="srv-status">
+    <span class="dot"></span> Verificando servidor…
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-login" type="button">Iniciar sesión</button>
+    <button class="tab-btn" id="tab-register" type="button">Crear cuenta</button>
+  </div>
+
+  <form id="form-login">
+    <div class="field">
+      <label for="l-email">Correo electrónico</label>
+      <input id="l-email" type="email" required placeholder="tu@correo.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label for="l-pass">Contraseña</label>
+      <input id="l-pass" type="password" required placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn-submit" id="btn-login" type="submit">
+      <i class="ti ti-login"></i> Entrar al CRM
+    </button>
+  </form>
+
+  <form id="form-register" class="hidden">
+    <div class="field">
+      <label for="r-nombre">Nombre completo</label>
+      <input id="r-nombre" type="text" required placeholder="Juan Carlos">
+    </div>
+    <div class="field">
+      <label for="r-rol">Rol</label>
+      <select id="r-rol">
+        <option value="admin">Administrador (admin)</option>
+        <option value="staff">Equipo (staff)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="r-email">Correo electrónico</label>
+      <input id="r-email" type="email" required placeholder="tu@correo.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label for="r-pass">Contraseña (mín. 6 caracteres)</label>
+      <input id="r-pass" type="password" required minlength="6" placeholder="••••••••" autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label for="r-workspace">Código de Workspace (opcional)</label>
+      <input id="r-workspace" type="text" placeholder="Ej: juantest@test.com (déjalo vacío para espacio propio)" autocomplete="off">
+      <div style="font-size:11px;color:var(--t3);margin-top:4px">Si te dieron un Workspace ID, pégalo aquí para unirte al equipo como Staff.</div>
+    </div>
+    <button class="btn-submit" id="btn-register" type="submit">
+      <i class="ti ti-user-plus"></i> Crear cuenta y entrar
+    </button>
+  </form>
+
+  <div class="msg" id="auth-msg"></div>
+
+  <div class="footer-alt">
+    <button class="btn-link" id="btn-offline" type="button">Continuar en modo solo local (sin nube)</button>
+  </div>
+</div>
+
+<script src="../js/storage.js"></script>
+<script src="../js/crm_mongodb.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/crm_login.js"></script>
+</body>
+</html>

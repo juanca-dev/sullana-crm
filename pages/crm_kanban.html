@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanban — Sullana CRM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap');
+
+:root {
+  --font: 'DM Sans', sans-serif;
+  --font-display: 'Syne', sans-serif;
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #21253a;
+  --surface3: #272c42;
+  --border: rgba(255,255,255,.07);
+  --border2: rgba(255,255,255,.12);
+  --text1: #f0f2ff;
+  --text2: #8b92b8;
+  --text3: #4a5080;
+  --blue: #4f8ef7;
+  --blue-dim: rgba(79,142,247,.15);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,.15);
+  --green: #3ecf8e;
+  --green-dim: rgba(62,207,142,.15);
+  --red: #f87171;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --col-w: 310px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text1);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+/* NAV */
+.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;height:56px;display:flex;align-items:center;gap:12px;flex-shrink:0;overflow-x:auto}
+.nav-brand{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text1);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.nav-brand span{color:var(--blue)}
+.nav-sep{width:1px;height:20px;background:var(--border2);flex-shrink:0}
+.nav-label{font-size:12px;color:var(--text2);white-space:nowrap}
+.proj-select{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text1);font-family:var(--font);font-size:13px;padding:6px 10px;outline:none;cursor:pointer;min-width:170px}
+.proj-select:focus{border-color:var(--blue)}
+.proj-select option{background:#1a1d27}
+.nav-spacer{flex:1}
+.nav-stat{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:5px 11px;font-size:12px;color:var(--text2);white-space:nowrap}
+.nav-stat strong{color:var(--text1);font-size:13px}
+.btn-nav{background:var(--surface2);border:1px solid var(--border2);color:var(--text2);cursor:pointer;padding:6px 12px;border-radius:var(--radius-sm);font-size:12px;font-family:var(--font);display:flex;align-items:center;gap:6px;transition:all .15s;text-decoration:none;white-space:nowrap}
+.btn-nav:hover{background:var(--surface3);color:var(--text1)}
+
+/* FILTERS */
+.filter-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.filter-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-right:2px}
+.filter-chip{padding:4px 12px;border-radius:99px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text2);font-family:var(--font);transition:all .15s}
+.filter-chip:hover{background:var(--surface2);color:var(--text1)}
+.filter-chip.active{background:var(--blue-dim);border-color:var(--blue);color:var(--blue)}
+.search-mini{margin-left:auto;position:relative}
+.search-mini i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px;pointer-events:none}
+.search-mini input{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:5px 10px 5px 28px;font-size:12px;color:var(--text1);font-family:var(--font);outline:none;width:190px}
+.search-mini input:focus{border-color:var(--blue)}
+.search-mini input::placeholder{color:var(--text3)}
+
+/* BOARD */
+.board-wrap{flex:1;overflow-x:auto;overflow-y:hidden;padding:20px 24px 64px;display:flex;gap:16px;align-items:flex-start}
+.board-wrap::-webkit-scrollbar{height:6px}
+.board-wrap::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:4px}
+
+.col{width:var(--col-w);flex-shrink:0;display:flex;flex-direction:column;gap:10px;max-height:100%}
+.col-header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border)}
+.col-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.col-name{font-family:var(--font-display);font-size:13px;font-weight:600;color:var(--text1);flex:1}
+.col-count{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--surface3);color:var(--text2)}
+.col-progress{height:3px;border-radius:99px;background:var(--surface3);overflow:hidden;margin:0 2px}
+.col-progress-fill{height:100%;border-radius:99px;transition:width .4s ease}
+
+.col-cards{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 12px;min-height:140px}
+.col-cards::-webkit-scrollbar{width:3px}
+.col-cards::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:4px}
+.col-cards.drag-over{background:rgba(79,142,247,.06);border-radius:var(--radius);outline:2px dashed rgba(79,142,247,.35);outline-offset:-4px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:grab;transition:transform .15s,box-shadow .15s,border-color .15s;position:relative}
+.card:hover{border-color:var(--border2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,0,0,.4)}
+.card.dragging{opacity:.4;cursor:grabbing;transform:rotate(1.5deg) scale(1.02)}
+.card.done-card{opacity:.58}
+.card.done-card:hover{opacity:.85}
+.card-phase-tag{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:flex;align-items:center;gap:5px;padding-right:24px}
+.card-phase-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.card-text{font-size:13px;line-height:1.55;color:var(--text1);margin-bottom:10px}
+.card-text.done-text{text-decoration:line-through;color:var(--text3)}
+.card-note{font-size:11px;color:var(--text2);line-height:1.4;margin-bottom:10px;padding:6px 8px;background:var(--surface2);border-radius:6px;border-left:2px solid var(--border2)}
+.card-footer{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px}
+.card-date{font-size:10px;color:var(--text3);display:flex;align-items:center;gap:3px;margin-left:auto}
+.card-date.overdue{color:var(--red);font-weight:600}
+.card-check{position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:5px;border:2px solid var(--border2);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s}
+.card-check:hover{border-color:var(--green)}
+.card-check.done{background:var(--green);border-color:var(--green);color:#fff}
+
+.col-empty{background:var(--surface);border:1px dashed var(--border2);border-radius:var(--radius);padding:28px 16px;text-align:center;color:var(--text3);font-size:12px}
+.col-empty i{font-size:22px;display:block;margin-bottom:6px}
+.no-project{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--text3)}
+.no-project i{font-size:48px}
+.no-project p{font-size:14px}
+
+.col[data-col="pending"] .col-dot{background:var(--text3)}
+.col[data-col="pending"] .col-count{background:rgba(139,146,184,.15);color:var(--text2)}
+.col[data-col="progress"] .col-dot{background:var(--amber)}
+.col[data-col="progress"] .col-count{background:var(--amber-dim);color:var(--amber)}
+.col[data-col="done"] .col-dot{background:var(--green)}
+.col[data-col="done"] .col-count{background:var(--green-dim);color:var(--green)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand"><i class="ti ti-layout-kanban"></i> Kanban <span>Board</span></div>
+  <div class="nav-sep"></div>
+  <span class="nav-label">Proyecto:</span>
+  <select class="proj-select" id="proj-select"></select>
+  <div class="nav-spacer"></div>
+  <div class="nav-stat" id="stat-total" style="display:none">
+    <i class="ti ti-layout-cards" style="font-size:14px"></i>
+    <span>Total: <strong id="stat-n">0</strong></span>
+  </div>
+  <div class="nav-stat" id="stat-done" style="display:none">
+    <i class="ti ti-circle-check" style="font-size:14px;color:var(--green)"></i>
+    <span>Completadas: <strong id="stat-d" style="color:var(--green)">0</strong></span>
+  </div>
+  <a class="btn-nav" href="crm_importar.html"><i class="ti ti-database-import"></i> Importar</a>
+  <a class="btn-nav" href="crm_mongodb.html"><i class="ti ti-cloud-bolt" style="color:var(--green)"></i> Sync</a>
+  <a class="btn-nav" href="crm_index.html"><i class="ti ti-arrow-left"></i> CRM Principal</a>
+</nav>
+
+<div class="filter-bar">
+  <span class="filter-label">Filtrar:</span>
+  <button class="filter-chip active" data-f="all" type="button">Todas</button>
+  <button class="filter-chip" data-f="today" type="button">Vencen hoy</button>
+  <button class="filter-chip" data-f="overdue" type="button">Vencidas</button>
+  <button class="filter-chip" data-f="no-date" type="button">Sin fecha</button>
+  <div class="nav-sep" style="height:18px"></div>
+  <span class="filter-label">Fase:</span>
+  <div id="phase-filters" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+  <div class="search-mini">
+    <i class="ti ti-search"></i>
+    <input type="text" placeholder="Buscar tarea..." id="search-q">
+  </div>
+</div>
+
+<div class="board-wrap" id="board-wrap">
+  <div class="no-project">
+    <i class="ti ti-database-off"></i>
+    <p>Cargando datos del CRM…</p>
+  </div>
+</div>
+
+<script src="../js/storage.js"></script>
+<script src="../js/crm_mongodb.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/crm_kanban.js"></script>
+</body>
+</html>
