@@ -101,6 +101,14 @@ body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(
 .btn-danger:hover:not(:disabled){background:rgba(255,92,92,.2)}
 .sep{height:1px;background:var(--border);margin:18px 0}
 .hidden{display:none!important}
+@media(max-width:680px){
+  .nav{height:auto;padding:10px 14px;flex-wrap:wrap;gap:8px}
+  .nav-sep,.nav-page{display:none}
+  .page{padding:20px 14px 80px;gap:14px}
+  .hero h1{font-size:24px}
+  .stats-grid{grid-template-columns:1fr}
+  .btn-row .btn,.status-actions .btn{flex:1;justify-content:center}
+}
 </style>
 </head>
 <body>

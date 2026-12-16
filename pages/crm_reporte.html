@@ -114,6 +114,16 @@ body{font-family:var(--font);background:#e2e8f0;color:var(--ink);padding-bottom:
   display:flex;justify-content:space-between;font-size:11px;color:var(--t3);flex-wrap:wrap;gap:8px;
 }
 
+@media(max-width:680px){
+  .toolbar{padding:10px 14px;gap:8px}
+  .toolbar select{width:100%}
+  .sheet{margin:12px;padding:20px 16px;border-radius:8px}
+  .rep-title{font-size:20px}
+  .rep-meta{text-align:left}
+  .metrics{grid-template-columns:1fr 1fr}
+  .rep-table td{padding:8px 10px;font-size:12px}
+}
+
 @media print {
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   body { background: #fff; padding: 0; }

@@ -1206,25 +1206,38 @@
   document.getElementById('overlay').addEventListener('click', cerrarPanel);
   document.getElementById('confirm-cancel').addEventListener('click', cerrarConfirm);
 
+  function closeMobileSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-backdrop')?.classList.remove('show');
+  }
+
   document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
-    document.getElementById('sidebar').classList.toggle('open');
+    const sb = document.getElementById('sidebar');
+    const isOpen = sb.classList.toggle('open');
+    document.getElementById('sidebar-backdrop')?.classList.toggle('show', isOpen);
+  });
+
+  document.getElementById('sidebar-backdrop')?.addEventListener('click', closeMobileSidebar);
+  document.getElementById('btn-mobile-new-proj')?.addEventListener('click', () => {
+    closeMobileSidebar();
+    abrirPanelProyecto();
   });
 
   document.getElementById('btn-view-today').addEventListener('click', () => {
     viewMode = 'today';
-    document.getElementById('sidebar').classList.remove('open');
+    closeMobileSidebar();
     renderAll();
   });
 
   document.getElementById('btn-view-dashboard').addEventListener('click', () => {
     viewMode = 'dashboard';
-    document.getElementById('sidebar').classList.remove('open');
+    closeMobileSidebar();
     renderAll();
   });
 
   document.getElementById('btn-view-team').addEventListener('click', () => {
     viewMode = 'team';
-    document.getElementById('sidebar').classList.remove('open');
+    closeMobileSidebar();
     renderAll();
   });
 
@@ -1268,7 +1281,7 @@
       activo = li.dataset.pid;
       viewMode = 'project';
       CRMStorage.setActivo(activo);
-      document.getElementById('sidebar').classList.remove('open');
+      closeMobileSidebar();
       renderAll();
     }
   });

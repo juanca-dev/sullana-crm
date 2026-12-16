@@ -112,12 +112,33 @@ body{font-family:var(--font);background:var(--bg);color:var(--text-1);display:fl
 .btn-export:hover{background:#1e293b;color:#f1f5f9}
 
 /* MOBILE BAR */
-.mobile-toggle{display:none;position:fixed;top:12px;left:12px;z-index:30}
+.mobile-topbar{
+  display:none;position:fixed;top:0;left:0;right:0;height:52px;z-index:25;
+  background:#0d1117;border-bottom:1px solid #1e293b;padding:0 12px;
+  align-items:center;justify-content:space-between;gap:10px;
+}
+.mobile-topbar-brand{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#38bdf8;display:flex;align-items:center;gap:6px}
+.sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:19}
+.sidebar-backdrop.show{display:block}
 @media(max-width:860px){
-  .sidebar{position:fixed;inset:0 auto 0 0;transform:translateX(-100%)}
+  .sidebar{position:fixed;inset:0 auto 0 0;transform:translateX(-100%);width:min(84vw,300px)}
   .sidebar.open{transform:translateX(0)}
-  .mobile-toggle{display:flex}
-  .main{padding:56px 14px 80px!important}
+  .mobile-topbar{display:flex}
+  .main{padding:64px 12px 84px!important}
+  .proj-header,.view-card,.dash-panel{padding:16px!important}
+  .proj-header-top{flex-direction:column;align-items:stretch}
+  .header-actions{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}
+  .header-actions .btn-sm{justify-content:center;width:100%}
+  .phase-header{flex-wrap:wrap;row-gap:6px;padding:12px 14px}
+  .phase-title{flex:1 1 calc(100% - 62px);font-size:13.5px;line-height:1.35}
+  .phase-acts{opacity:1;margin-left:auto}
+  .phase-chev{margin-left:4px}
+  .task-edit-btn{opacity:.85}
+  .phase-body{padding:12px}
+  .section-branch{padding-left:10px}
+}
+@media(hover:none){
+  .phase-acts,.task-edit-btn,.proj-actions{opacity:.85;display:flex}
 }
 
 /* MAIN */
@@ -335,9 +356,16 @@ body{font-family:var(--font);background:var(--bg);color:var(--text-1);display:fl
 </head>
 <body>
 
-<button class="btn-icon mobile-toggle" id="btn-toggle-sidebar" title="Menú" type="button">
-  <i class="ti ti-menu-2"></i>
-</button>
+<header class="mobile-topbar">
+  <button class="btn-icon" id="btn-toggle-sidebar" title="Menú" type="button">
+    <i class="ti ti-menu-2"></i>
+  </button>
+  <span class="mobile-topbar-brand"><i class="ti ti-layout-dashboard"></i> Sullana CRM</span>
+  <button class="btn-icon" id="btn-mobile-new-proj" title="Nuevo proyecto" type="button">
+    <i class="ti ti-plus"></i>
+  </button>
+</header>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
 <!-- SIDEBAR -->
 <aside class="sidebar" id="sidebar">
