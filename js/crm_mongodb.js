@@ -19,7 +19,14 @@ const MongoSync = (() => {
 
   function getBaseUrl() {
     const cfg = getConfig();
-    if (cfg?.serverUrl) return cfg.serverUrl.replace(/\/+$/, '');
+    const isHttps = window.location.protocol === 'https:';
+    if (cfg?.serverUrl) {
+      const saved = cfg.serverUrl.replace(/\/+$/, '');
+      // En producción HTTPS ignorar cualquier localhost antiguo guardado
+      if (!(isHttps && /^http:\/\/(localhost|127\.0\.0\.1)/i.test(saved))) {
+        return saved;
+      }
+    }
     if (window.location.protocol.startsWith('http') && window.location.port !== '5500') {
       return window.location.origin;
     }

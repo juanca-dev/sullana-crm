@@ -3,6 +3,9 @@
   "version": "2.0.0",
   "description": "Mini CRM de Control de Proyectos (Sullana CRM) con Express y MongoDB Atlas",
   "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js"

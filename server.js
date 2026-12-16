@@ -15,8 +15,10 @@ const { MongoClient } = require('mongodb');
 
 /* =====================================================
    FIX DNS PARA REGISTROS SRV DE MONGODB ATLAS
+   Solo aplica si DNS_SERVERS está definido, o por defecto en Windows local
    ===================================================== */
-const dnsList = (process.env.DNS_SERVERS || '8.8.8.8,1.1.1.1')
+const defaultDns = process.platform === 'win32' ? '8.8.8.8,1.1.1.1' : '';
+const dnsList = (process.env.DNS_SERVERS ?? defaultDns)
   .split(',')
   .map(s => s.trim())
   .filter(Boolean);
@@ -31,7 +33,9 @@ if (dnsList.length > 0) {
 }
 
 const app            = express();
+app.set('trust proxy', 1);
 const PORT           = Number(process.env.PORT) || 3000;
+const HOST           = process.env.HOST || '0.0.0.0';
 const URI            = process.env.MONGODB_URI;
 const DB_NAME        = process.env.MONGODB_DB || 'crm_db';
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 días
@@ -93,30 +97,44 @@ async function conectarDB() {
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
+// Headers básicos de seguridad HTTP
+app.use((req, res, next) => {
+  res.header('X-Content-Type-Options', 'nosniff');
+  res.header('X-Frame-Options', 'SAMEORIGIN');
+  res.header('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
 const extraOrigins = (process.env.CORS_ORIGIN || '')
   .split(',')
   .map(s => s.trim())
   .filter(Boolean);
 
-function isAllowedOrigin(origin) {
+function isAllowedOrigin(origin, req) {
   if (!origin) return true;
   if (extraOrigins.includes(origin)) return true;
-  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
+  // Permitir siempre el mismo dominio desde el que se sirve la app (HTTP o HTTPS detrás de proxy)
+  const host = req.headers.host;
+  if (host && (origin === `https://${host}` || origin === `http://${host}`)) return true;
+  return false;
 }
 
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && isAllowedOrigin(origin)) {
+  if (origin && isAllowedOrigin(origin, req)) {
     res.header('Access-Control-Allow-Origin', origin);
     res.header('Vary', 'Origin');
   }
   res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
   res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-device-id');
   if (req.method === 'OPTIONS') {
-    return isAllowedOrigin(origin) ? res.sendStatus(204) : res.sendStatus(403);
+    return isAllowedOrigin(origin, req) ? res.sendStatus(204) : res.sendStatus(403);
   }
   next();
 });
+
+app.get('/favicon.ico', (req, res) => res.sendStatus(204));
 
 app.use((req, res, next) => {
   console.log(`[${new Date().toLocaleTimeString('es')}] ${req.method} ${req.path}`);
@@ -800,19 +818,19 @@ app.use((req, res) => {
    ARRANCAR SERVIDOR
    ===================================================== */
 conectarDB().then(() => {
-  app.listen(PORT, () => {
+  app.listen(PORT, HOST, () => {
     console.log('');
-    console.log('🚀 CRM Sullana corriendo en:');
-    console.log(`   http://localhost:${PORT}/pages/crm_login.html`);
-    console.log(`   http://localhost:${PORT}/pages/crm_index.html`);
-    console.log(`   http://localhost:${PORT}/pages/crm_kanban.html`);
-    console.log(`   http://localhost:${PORT}/pages/crm_importar.html`);
-    console.log(`   http://localhost:${PORT}/pages/crm_mongodb.html`);
+    console.log(`🚀 CRM Sullana corriendo en http://${HOST}:${PORT}`);
+    console.log(`   Login:   /pages/crm_login.html`);
+    console.log(`   CRM:     /pages/crm_index.html`);
+    console.log(`   Health:  /api/health`);
     console.log('');
   });
 });
 
-process.on('SIGINT', async () => {
+async function shutdown() {
   await client.close().catch(() => {});
   process.exit(0);
-});
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
