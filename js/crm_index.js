@@ -19,10 +19,11 @@
   const BADGES = [
     { label: 'Urgente',     bg: '#fee2e2', color: '#991b1b' },
     { label: 'En progreso', bg: '#dbeafe', color: '#1e40af' },
-    { label: 'Nuevo',       bg: '#d1fae5', color: '#065f46' },
+    { label: 'Nuevo',       bg: '#ccfbf1', color: '#115e59' },
     { label: 'Pausado',     bg: '#fef3c7', color: '#92400e' },
     { label: 'Bloqueado',   bg: '#ede9fe', color: '#4c1d95' },
     { label: 'Revisión',    bg: '#e0f2fe', color: '#075985' },
+    { label: 'Completado',  bg: '#bbf7d0', color: '#14532d' },
   ];
   const TAG_COLORS = [
     { bg: '#e6f1fb', color: '#185fa5' }, { bg: '#d1fae5', color: '#065f46' },
